@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*
+!.env.example
+.taste-skill
+*.tsbuildinfo
+.vercel
+coverage
+next-env.d.ts

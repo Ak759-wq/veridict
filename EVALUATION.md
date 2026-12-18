@@ -1,0 +1,9 @@
+# Reproducible evaluation
+
+npm test ran 116 passing tests plus one skipped live test. The suite includes 100 synthetic 30-document packets (20 templates crossed with five student and company combinations and rotated order), four manually specified separate holdouts, API, typed rule, authority, provider and scoring tests. Review expected IDs in lib/evaluation/cases.ts and tests/holdout/cases.ts. The fourth holdout initially failed and guided an optimizer change. These are now regression tests, not blind performance estimates.
+
+The local production build was tested in headless Chromium with scripts/browser.mjs. The 100-case batch made 100 sequential HTTP requests to /api/context-war. Results were 100% decision accuracy, 60/60 mean evidence, 100/100 mean overall, 0% invalid responses, 31.9 ms average round trip, and 100% on the 10 decision pairs. Latency includes client scheduling and is machine-dependent. These results apply only to the controlled synthetic grammar. There are no measurements from official cases or free-form model extraction.
+
+Scoring awards 40 for a correct decision and takes the maximum of 120 times common IDs divided by the sum of expected and submitted counts across accepted sets. Invalid answers receive zero. Counterfactual consistency is the proportion of complete labeled pairs with both expected decisions correct.
+
+Set LIVE_TEST=1 and export OPENROUTER_API_KEY in the test environment to run the paid live test with npm test. This test changes the question to bypass local parsing. Review model classification and proof quality on fresh language before judging.

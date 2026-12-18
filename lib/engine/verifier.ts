@@ -1,0 +1,85 @@
+import type { Context } from "./authority";
+import type { Rule } from "../ai/schema";
+import { answer, Fault } from "../schemas";
+import { evaluate } from "./decision";
+import { cmp } from "./evidence-optimizer";
+// Independent Boolean replay over frozen authority, without enumerating proofs.
+function replay(c: Context, ids: string[]) {
+  function read(r: Rule): boolean | null {
+    if ("not" in r) {
+      const n = read(r.not);
+      return n === null ? null : !n;
+    }
+    if ("all" in r || "any" in r) {
+      const and = "all" in r,
+        values = (and ? r.all : r.any).map(read);
+      return values.includes(!and) ? !and : values.includes(null) ? null : and;
+    }
+    const waived = c.waivers.filter((d) => d.waives.includes(r.field));
+    if (waived.length)
+      return waived.some((d) => ids.includes(d.id)) ? true : null;
+    const rows = c.facts.filter((f) => f.field === r.field);
+    if (new Set(rows.map((f) => f.value)).size !== 1) return null;
+    const v = rows.find((f) => ids.includes(f.id))?.value,
+      t = r.value;
+    if (v === undefined || typeof v !== typeof t) return null;
+    switch (r.op) {
+      case "=":
+        return v === t;
+      case "!=":
+        return v !== t;
+    }
+    if (typeof t !== "number" && !/^\d{4}-\d\d-\d\d$/.test(String(t)))
+      return null;
+    switch (r.op) {
+      case ">":
+        return v > t;
+      case "<":
+        return v < t;
+      case ">=":
+        return v >= t;
+      case "<=":
+        return v <= t;
+    }
+  }
+  if (c.undated || !c.policies.length) return null;
+  let result: boolean | null = true;
+  for (const scope of new Set(c.policies.map((d) => d.scope))) {
+    const group = c.policies.filter((d) => d.scope === scope);
+    const chosen = group.find((d) => ids.includes(d.id));
+    const value =
+      chosen &&
+      group.every((d) => JSON.stringify(d.rule) === JSON.stringify(chosen.rule))
+        ? read(chosen.rule!)
+        : null;
+    if (value === false) return false;
+    if (value === null) result = null;
+  }
+  return result;
+}
+export function verify(c: Context, r: ReturnType<typeof evaluate>) {
+  const evidence = r.proofs.slice().sort(cmp)[0];
+  if (!evidence?.length)
+    throw new Fault("No sufficient proof within 1–5 citations");
+  const truth = r.state === "PASS" ? true : r.state === "FAIL" ? false : null;
+  const ids = c.records.map((d) => d.id);
+  if (
+    evidence.some((i) => !ids.includes(i)) ||
+    replay(c, ids) !== truth ||
+    replay(c, evidence) !== truth ||
+    (truth !== null &&
+      evidence.some(
+        (id) =>
+          replay(
+            c,
+            evidence.filter((i) => i !== id),
+          ) === truth,
+      ))
+  )
+    throw new Fault("Proof verification failed");
+  return answer.parse({
+    decision:
+      truth === null ? "insufficient_info" : truth ? "eligible" : "ineligible",
+    evidence,
+  });
+}

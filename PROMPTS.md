@@ -1,0 +1,12 @@
+# Development log
+Actual user request (attached text preserved in brief.txt) plus “refrnec design is also added . ask me the api key when needed its not gemini but openrouter”. Prior user command installed Leonxlnx/taste-skill. No subsequent development prompts so far. The entries below document work under that request.
+
+1. Empty workspace. Established Next app structure, Zod packet/answer contracts in lib/schemas, strict TS config and server env template. Confirmed openai/gpt-4.1-mini lists response_format and structured_outputs via the OpenRouter models endpoint. No credential in environment. First npm install hit a read-only cache, retry uses /tmp.
+
+2–4. OpenRouter only, with an anchored grammar in lib/ai/local.ts so the supplied demo runs offline. The user chose “Continue offline for now” and “Publish to GitHub and deploy to Vercel”. Extraction prompt is in prompts/extract.ts. Authority is frozen before proof selection, then lib/engine/verifier independently replays decisive proofs. The first two authority tests passed, followed by all five including API checks. No live provider results.
+5–6. Added synthetic generator, score and holdouts. First suite: 109 passed, one skipped, one failed. Two conflicts in a conjunction produced four citations instead of three. Changed decision.ts to consider alternative conflicts for conjunctions. Added provenance, size, NOT and typed value checks.
+
+7. Built the five pages under app and components with a generated night meadow inspired by the user reference. Initial screenshot exposed a fieldset expanding to show all 30 rows. Constrained the list in globals.css. TypeScript passed. Lint initially reported two unnamed config export warnings, fixed by naming exports.
+8. Tested real navigation and reruns via scripts/browser.mjs. A Next dev restart interrupted the batch. Switched to a production build for the complete check and grouped progress renders every five cases.
+9. Production build, typecheck, lint and 116 offline tests passed. One live test skipped. Chromium verified six counterfactual flips, citation editing, graph navigation, docs, the synthetic batch and five routes at 390 and 1150 px. The optional Taste screenshot helper could not launch Chrome, so Playwright was used directly. See EVALUATION.md. HTTP smoke checks passed on localhost. npm audit --omit=dev returned zero vulnerabilities. No provider key detected in client assets.
+10. Added README, EVALUATION and HTTP checks. GitHub integration returned 403 for repository creation. Account deployment requires Vercel authentication.

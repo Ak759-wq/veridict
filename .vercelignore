@@ -1,0 +1,7 @@
+.taste-skill
+.env*
+brief.txt
+node_modules
+.next
+.git
+*.tsbuildinfo
