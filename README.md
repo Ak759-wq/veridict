@@ -34,3 +34,6 @@ POST application/json to /api/context-war. The demo and HTTP assertions are in s
 Run npm run lint, npm run check, npm test and npm run build. Start with npm start. For a local Chromium installation run CHROME=/path/to/chromium npm run browser. Run node scripts/http.mjs https://YOUR-HOST for API smoke checks. See EVALUATION.md for results.
 
 On Vercel use the Next.js preset and Node 24. Configure the server variables from .env.example and redeploy after changes. Both routes are public by design. Before enabling paid calls set a key spending limit, configure firewall rate limits at the host and monitor usage. No authentication, data storage or built-in distributed rate limiter. No real student data should be submitted.
+## Deployment record
+
+Vercel temporary release built from commit 723a1dda1fe30635fc792424b16af03bafa89941. The anonymous URL https://express-jade-hy6j0fe.tmp.now is short-lived. It must be claimed to keep it. The homepage and both HTTPS routes passed the checks in scripts/http.mjs, including the four-record demo, a 30-record variant and duplicate ID rejection. No model key was installed.

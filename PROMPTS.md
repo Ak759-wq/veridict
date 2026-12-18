@@ -12,3 +12,5 @@ Actual user request (attached text preserved in brief.txt) plus “refrnec desig
 10. Added README, EVALUATION and HTTP checks. GitHub integration returned 403 for repository creation. Account deployment requires Vercel authentication.
 
 The first Vercel anonymous build succeeded locally but remote assembly failed on .env.example. Allowed just this empty template in .vercelignore. The private preview uses an ignored source-download page. HTTP smoke tests and ZIP integrity checks passed on its non-loopback address.
+
+Retried Vercel with the prebuilt output and corrected ignore rules. Vercel reported READY. Verified the remote homepage and used node --use-env-proxy scripts/http.mjs against the temporary HTTPS origin because direct Node egress was refused. Demo, detailed analysis, duplicate and full-packet assertions passed. The temporary deployment must be claimed. No public GitHub URL was obtained.
