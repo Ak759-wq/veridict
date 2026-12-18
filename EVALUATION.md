@@ -11,3 +11,5 @@ Set LIVE_TEST=1 and export OPENROUTER_API_KEY in the test environment to run the
 ## Redesign regression
 
 The updated provider and offline test setup passed 118 tests with one live test skipped. A randomized unseen packet was rejected offline with 503. The routing test intercepts network transport to verify the full packet and a rejected credential, without synthesizing a model decision. An unauthenticated POST to the actual OpenRouter endpoint returned 401. Model accuracy remains unmeasured.
+
+The redesigned production app passed the browser test at desktop, tablet and phone sizes, including moving SVG points, the scheduled walkthrough, scroll-driven transitions, record expansion and the inline graph. With no API key the 100 synthetic requests averaged 58.8 ms locally. Decision accuracy and labeled-pair consistency were both 100%, mean evidence was 60/60, mean score was 100/100, and invalid response rate was 0%. These controlled fixtures do not measure real model behavior.
