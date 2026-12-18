@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useState } from "react";
+import { motion, MotionConfig } from "motion/react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
@@ -59,66 +60,77 @@ export default function Shell({
   const [session, update] = useState<Session>(base),
     [open, toggle] = useState(false);
   const path = usePathname(),
-    home = ["/", "/workspace"].includes(path);
+    home = path === "/",
+    work = path === "/workspace";
   return (
     <Store.Provider value={{ session, update, reset: () => update(base) }}>
-      <header>
-        <div className="top">
-          <Link className="logo" href="/" onClick={() => toggle(false)}>
-            <svg width="33" height="30" viewBox="0 0 36 32" aria-hidden>
-              <path
-                fill="#a4edc6"
-                d="M0 5h8l9 15L29 0h7L17 32zM11 5h12l-6 10z"
-              />
-            </svg>
-            VERIDICT
-          </Link>
-          <nav className={open ? "opened" : ""}>
-            {nav.map(([url, title, Icon]) => (
-              <Link
-                key={url}
-                href={url}
-                onClick={() => toggle(false)}
-                aria-current={
-                  (home && url === "/workspace") || path === url
-                    ? "page"
-                    : undefined
-                }
-              >
-                <Icon />
-                {title}
-                {url === "/docs" && <ArrowUpRight />}
+      <MotionConfig reducedMotion="user">
+        <div className={home ? "site" : work ? "desk" : "tools"}>
+          <header>
+            <div className="top">
+              <Link href="/" className="logo" onClick={() => toggle(false)}>
+                <svg viewBox="0 0 36 32" aria-hidden>
+                  <path
+                    fill="currentColor"
+                    d="M0 5h8l9 15L29 0h7L17 32zM11 5h12l-6 10z"
+                  />
+                </svg>
+                VERIDICT
               </Link>
-            ))}
-          </nav>
-          <button
-            className="menu"
-            aria-label="Toggle navigation"
-            aria-expanded={open}
-            onClick={() => toggle(!open)}
+              <nav
+                className={open ? "opened" : ""}
+                onClick={() => toggle(false)}
+              >
+                {home ? (
+                  <>
+                    <a href="#pipeline">How it works</a>
+                    <a href="#demo">Interactive demo</a>
+                    <Link href="/evaluation">Evaluation Lab</Link>
+                    <Link href="/docs">
+                      API Docs
+                      <ArrowUpRight />
+                    </Link>
+                  </>
+                ) : (
+                  nav.map(([url, title, Icon]) => (
+                    <Link
+                      key={url}
+                      href={url}
+                      aria-current={path === url ? "page" : undefined}
+                    >
+                      <Icon />
+                      {title}
+                    </Link>
+                  ))
+                )}
+              </nav>
+              {home && (
+                <Link href="/workspace" className="navcta">
+                  Open Workspace
+                  <ArrowUpRight />
+                </Link>
+              )}
+              <button
+                className="menu"
+                aria-label="Toggle navigation"
+                aria-expanded={open}
+                onClick={() => toggle(!open)}
+              >
+                {open ? <X /> : <Menu />}
+              </button>
+            </div>
+          </header>
+          <motion.main
+            key={path}
+            initial={{ opacity: 0.72, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
           >
-            {open ? <X /> : <Menu />}
-          </button>
+            {!home && !work && <h1>{nav.find((n) => n[0] === path)?.[1]}</h1>}
+            <div className="frame">{children}</div>
+          </motion.main>
         </div>
-      </header>
-      <main>
-        <div className="hero">
-          {home ? (
-            <>
-              <h1>
-                Every decision deserves <em>proof.</em>
-              </h1>
-              <p>
-                Check placement eligibility and trace each decision to its
-                source.
-              </p>
-            </>
-          ) : (
-            <h1>{nav.find((n) => n[0] === path)?.[1]}</h1>
-          )}
-        </div>
-        <div className="frame">{children}</div>
-      </main>
+      </MotionConfig>
     </Store.Provider>
   );
 }

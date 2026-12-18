@@ -1,18 +1,16 @@
 import { it, expect } from "vitest";
-import { openrouter } from "../../lib/ai/provider";
-import { demo } from "../../lib/demo";
 import { analyze } from "../../lib/engine";
-it.skipIf(!process.env.LIVE_TEST || !process.env.OPENROUTER_API_KEY)(
-  "live free-form extraction",
+import { local } from "../../lib/ai/local";
+import { unseen } from "./unseen";
+it.skipIf(process.env.LIVE_TEST !== "1" || !process.env.OPENROUTER_API_KEY)(
+  "live unseen packet through runtime extraction",
   async () => {
-    const report = await analyze(
-      { ...demo, question: "Can Asha participate in Nexa's placement drive?" },
-      openrouter,
-    );
-    expect(report.answer).toEqual({
-      decision: "eligible",
-      evidence: ["D1", "D3", "D5"],
-    });
+    const { packet, expected } = unseen();
+    expect(local(packet)).toBeUndefined();
+    const report = await analyze(packet);
+    expect(report.source).toBe("OpenRouter");
+    expect(report.answer.decision).toBe("ineligible");
+    expect(report.answer.evidence.sort()).toEqual(expected);
   },
   60000,
 );

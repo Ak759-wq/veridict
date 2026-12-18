@@ -1,3 +1,6 @@
+import { sample } from "../demo";
+import { local } from "../ai/local";
+import { validate, type Extraction } from "../ai/schema";
 import { extract, Provider } from "../ai/provider";
 import type { Packet } from "../schemas";
 import { resolve } from "./authority";
@@ -6,6 +9,23 @@ import { verify } from "./verifier";
 export async function analyze(packet: Packet, provider?: Provider) {
   const start = performance.now();
   const { data, source } = await extract(packet, provider);
+  return decide(packet, data, source, start);
+}
+export function sampleReport() {
+  const start = performance.now();
+  return decide(
+    sample,
+    validate(sample, local(sample)),
+    "Sample · offline",
+    start,
+  );
+}
+function decide(
+  packet: Packet,
+  data: Extraction,
+  source: string,
+  start: number,
+) {
   const c = resolve(data),
     result = evaluate(c),
     answer = verify(c, result);

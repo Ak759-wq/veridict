@@ -164,8 +164,8 @@ export default function Evaluation() {
       </div>
       <p>
         Each case calls the judging endpoint. Pairs count as consistent when
-        both decisions match their expected outcomes. Free-form imports may use
-        OpenRouter credits.
+        both decisions match their expected outcomes. When configured, each case
+        uses OpenRouter credits.
       </p>
       {error && <div role="alert">{error}</div>}
       <div className="stats">

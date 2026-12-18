@@ -15,7 +15,7 @@ try {
     await p.waitForTimeout(700);
   };
   const button = (name) => p.getByRole("button", { name, exact: true }).click();
-  await go("/");
+  await go("/workspace");
   await button("Run analysis");
   await p.locator(".verdict.eligible").waitFor();
   await p.locator(".chip").last().click();

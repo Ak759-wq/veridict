@@ -14,3 +14,10 @@ Actual user request (attached text preserved in brief.txt) plus “refrnec desig
 The first Vercel anonymous build succeeded locally but remote assembly failed on .env.example. Allowed just this empty template in .vercelignore. The private preview uses an ignored source-download page. HTTP smoke tests and ZIP integrity checks passed on its non-loopback address.
 
 Retried Vercel with the prebuilt output and corrected ignore rules. Vercel reported READY. Verified the remote homepage and used node --use-env-proxy scripts/http.mjs against the temporary HTTPS origin because direct Node egress was refused. Demo, detailed analysis, duplicate and full-packet assertions passed. The temporary deployment must be claimed. No public GitHub URL was obtained.
+
+## Redesign
+
+The user asked to “Separate the landing page and workspace”, “Integrate OpenRouter as the runtime AI provider for VERIDICT” and “Verify that the application processes unseen document packets using OpenRouter rather than relying exclusively on local rules.” They chose independent art direction and deferred key configuration.
+
+- Replaced the shared botanical opening in app/page.tsx and components/Shell.tsx with a separate animated SVG workflow, GSAP scroll demos, Motion transitions and a dark workspace. Extracted a reusable React Flow view. The first desktop capture showed a full-width run button compressing the import controls. Removed that width rule, adjusted small-screen labels and moved graph controls away from source nodes. Chromium checked moving dots, scroll changes, timed demo progression, document expansion and graph tabs. The separate Relay screenshot was unavailable, so visual review used the written brief.
+- The earlier parser bypassed the provider for recognized forms. lib/ai/provider.ts now prioritizes OpenRouter whenever configured. The initial report uses a separate offline function. Server errors are sanitized. Vitest isolates offline credentials and includes a randomized opt-in test. See EVALUATION.md for actual limitations.

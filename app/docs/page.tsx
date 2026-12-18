@@ -74,13 +74,14 @@ export default function Docs() {
           <p>
             400 invalid input · 413 packet too large · 415 wrong content type ·
             422 insufficient proof within limits · 429 rate limit · 502 provider
-            or extraction error · 503 missing configuration. Errors return an
-            error string in JSON.
+            or extraction error · 503 missing configuration · 504 model timeout.
+            Errors return an error string in JSON.
           </p>
           <p>
             Use POST /api/analyze with the same input for full diagnostics.
-            Unrecognized formats require server-side OpenRouter access. Submit
-            fictional data only.
+            Configured servers send every submitted packet to OpenRouter.
+            Without a key, only the offline grammar works. Submit fictional data
+            only.
           </p>
         </section>
         <section>

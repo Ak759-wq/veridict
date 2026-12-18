@@ -1,7 +1,10 @@
 "use client";
-import { useState, useRef } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import dynamic from "next/dynamic";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
+  GitBranch,
   Search,
   SlidersHorizontal,
   FileText,
@@ -22,7 +25,11 @@ import {
   BookmarkCheck,
   Download,
   Check,
-  FileStack,
+  FolderOpen,
+  Network,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronRight,
   ListChecks,
 } from "lucide-react";
 import { packet as schema, Packet } from "@/lib/schemas";
@@ -30,6 +37,7 @@ import { useCase, run, save } from "./Shell";
 import { Verdict, Citations, CopyButton } from "./Shared";
 import { demo } from "@/lib/demo";
 import { change } from "@/lib/evaluation/cases";
+const Graph = dynamic(() => import("./Graph"), { ssr: false });
 export default function Workspace() {
   const { session, update, reset } = useCase(),
     { packet, report, id } = session;
@@ -40,6 +48,16 @@ export default function Workspace() {
     [busy, setBusy] = useState(false),
     [edit, editing] = useState(false),
     [raw, input] = useState("");
+  const [graph, view] = useState(false),
+    [collapsed, collapse] = useState(false),
+    [detail, expand] = useState(true),
+    [provider, configure] = useState<boolean>();
+  useEffect(() => {
+    fetch("/api/analyze", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => configure(data.configured))
+      .catch(() => configure(undefined));
+  }, []);
   const modal = useRef<HTMLDialogElement>(null),
     viewer = useRef<HTMLDivElement>(null),
     result = useRef<HTMLElement>(null);
@@ -49,30 +67,40 @@ export default function Workspace() {
   function select(next: string, scroll = false) {
     update({ ...session, id: next });
     editing(false);
+    view(false);
+    expand(true);
     if (scroll || window.innerWidth < 880)
-      viewer.current?.scrollIntoView({ block: "nearest" });
+      setTimeout(
+        () => viewer.current?.scrollIntoView({ block: "nearest" }),
+        50,
+      );
   }
   function modify(diff: Partial<Packet>, next = id) {
     update({ packet: { ...packet, ...diff }, id: next });
     fail("");
+    apply("All records");
   }
   function load(p?: Packet) {
     search("");
     apply("All records");
     fail("");
     editing(false);
+    view(false);
+    expand(true);
     if (!p) reset();
     else modify(p, p.documents[0].id);
   }
   async function analyze() {
     fail("");
     setBusy(true);
+    update({ packet, id });
     try {
       const report = await run(packet);
       update({ ...session, report });
       if (window.innerWidth < 880)
         setTimeout(() => result.current?.scrollIntoView(), 50);
     } catch (e) {
+      result.current?.scrollIntoView({ block: "nearest" });
       fail((e as Error).message);
     } finally {
       setBusy(false);
@@ -94,7 +122,91 @@ export default function Workspace() {
   });
   const answer = report?.answer;
   return (
-    <div className="workspace" aria-busy={busy}>
+    <div
+      className={"workspace " + (collapsed ? "collapsed" : "")}
+      aria-busy={busy}
+    >
+      <fieldset disabled={busy} className="toolbar row">
+        <button
+          className="icon collapseBtn"
+          aria-label={collapsed ? "Show documents" : "Hide documents"}
+          onClick={() => collapse(!collapsed)}
+        >
+          {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+        </button>
+        <label className="row caseID">
+          <FolderOpen />
+          <input
+            aria-label="Case ID"
+            value={case_id}
+            onChange={(e) => modify({ case_id: e.target.value })}
+          />
+        </label>
+        <div className="row controls">
+          {" "}
+          <button
+            className="btn"
+            onClick={() => {
+              input("");
+              fail("");
+              modal.current?.showModal();
+            }}
+          >
+            <Upload />
+            Import JSON
+          </button>
+          <label className="btn pick">
+            <Database />
+            Load sample
+            <ChevronDown />
+            <select
+              aria-label="Load sample"
+              value=""
+              onChange={(e) => {
+                const v = e.target.value;
+                load(
+                  v === "sample"
+                    ? undefined
+                    : v === "demo"
+                      ? demo
+                      : {
+                          ...change(
+                            v === "fail"
+                              ? { D5: "Asha has 1 active backlog." }
+                              : { D5: "" },
+                          ),
+                          case_id: v === "fail" ? "case_002" : "case_003",
+                        },
+                );
+              }}
+            >
+              <option value="" disabled>
+                Load sample
+              </option>
+              <option value="sample">30 records · Eligible</option>
+              <option value="demo">Brief example · 4 records</option>
+              <option value="fail">Active backlog</option>
+              <option value="missing">Missing record</option>
+            </select>
+          </label>
+          <button
+            className="icon"
+            title="Export case"
+            aria-label="Export case"
+            onClick={() => save(case_id, packet)}
+          >
+            <Download />
+          </button>
+        </div>
+        <button className="primary" onClick={analyze}>
+          {busy ? (
+            <LoaderCircle className="animate-spin" />
+          ) : (
+            <Play fill="currentColor" />
+          )}
+          {busy ? "Analyzing records…" : "Run analysis"}
+        </button>
+      </fieldset>
       <fieldset className="packet" disabled={busy}>
         <div className="row between">
           <h2>
@@ -114,9 +226,14 @@ export default function Workspace() {
                 "D" + i,
               );
               editing(true);
+              view(false);
+              expand(true);
               search("");
               apply("All records");
-              viewer.current?.scrollIntoView({ block: "nearest" });
+              setTimeout(
+                () => viewer.current?.scrollIntoView({ block: "nearest" }),
+                50,
+              );
             }}
           >
             <Plus />
@@ -154,6 +271,17 @@ export default function Workspace() {
             </select>
           </label>
         </div>
+        <div className="row filters">
+          {["All records", "Evidence", "Superseded"].map((t) => (
+            <button
+              key={t}
+              aria-pressed={filter === t}
+              onClick={() => apply(t)}
+            >
+              {t === "All records" ? "All" : t}
+            </button>
+          ))}
+        </div>
         <div className="doclist">
           {!list.length && (
             <p>No matches. Clear search or change the filter.</p>
@@ -189,69 +317,8 @@ export default function Workspace() {
         </div>
       </fieldset>
       <fieldset className="case" disabled={busy}>
-        <div className="row between flex-wrap">
-          <h2>
-            <FileStack />
-            Case details
-          </h2>
-          <div className="row">
-            <button
-              className="btn"
-              onClick={() => {
-                input("");
-                fail("");
-                modal.current?.showModal();
-              }}
-            >
-              <Upload />
-              Import JSON
-            </button>
-            <label className="btn pick">
-              <Database />
-              Load sample
-              <ChevronDown />
-              <select
-                aria-label="Load sample"
-                value=""
-                onChange={(e) => {
-                  const v = e.target.value;
-                  load(
-                    v === "sample"
-                      ? undefined
-                      : v === "demo"
-                        ? demo
-                        : {
-                            ...change(
-                              v === "fail"
-                                ? { D5: "Asha has 1 active backlog." }
-                                : { D5: "" },
-                            ),
-                            case_id: v === "fail" ? "case_002" : "case_003",
-                          },
-                  );
-                }}
-              >
-                <option value="" disabled>
-                  Load sample
-                </option>
-                <option value="sample">30 records · Eligible</option>
-                <option value="demo">Brief example · 4 records</option>
-                <option value="fail">Active backlog</option>
-                <option value="missing">Missing record</option>
-              </select>
-            </label>
-          </div>
-        </div>
-        <label className="field">
-          Case ID
-          <input
-            className="mono"
-            value={case_id}
-            onChange={(e) => modify({ case_id: e.target.value })}
-          />
-        </label>
-        <label className="field">
-          Question
+        <label className="question">
+          Placement question
           <textarea
             rows={2}
             value={question}
@@ -259,10 +326,26 @@ export default function Workspace() {
           />
         </label>
         <div className="viewer" ref={viewer}>
-          <div className="row between">
-            <h3>Document viewer</h3>
+          <div className="row between switch">
             <div className="row">
-              <button className="textbtn" onClick={() => editing(!edit)}>
+              <button aria-pressed={!graph} onClick={() => view(false)}>
+                <FileText />
+                Document
+              </button>
+              <button aria-pressed={graph} onClick={() => view(true)}>
+                <Network />
+                Evidence graph
+              </button>
+            </div>
+            <div className="row">
+              <button
+                className="textbtn"
+                hidden={graph}
+                onClick={() => {
+                  editing(!edit);
+                  expand(true);
+                }}
+              >
                 {edit ? (
                   <>
                     <Check />
@@ -275,7 +358,7 @@ export default function Workspace() {
                   </>
                 )}
               </button>
-              {edit && documents.length > 1 && (
+              {edit && !graph && documents.length > 1 && (
                 <button
                   className="icon"
                   aria-label="Remove record"
@@ -283,6 +366,8 @@ export default function Workspace() {
                     const docs = documents.filter((d) => d.id !== id);
                     modify({ documents: docs }, docs[0].id);
                     editing(false);
+                    view(false);
+                    expand(true);
                   }}
                 >
                   <Trash2 />
@@ -290,74 +375,176 @@ export default function Workspace() {
               )}
             </div>
           </div>
-          <div className="paper">
-            <div className="row">
-              <FileText />
-              <code>{id}</code>
-              <span className={"tag " + meta?.kind.split(" ")[0]}>
-                {meta?.kind ?? "Unclassified"}
-              </span>
-            </div>
-            {edit ? (
-              <textarea
-                aria-label="Document text"
-                rows={4}
-                autoFocus
-                value={selected.text}
-                onChange={(e) =>
-                  modify({
-                    documents: documents.map((d) =>
-                      d.id === id ? { ...d, text: e.target.value } : d,
-                    ),
-                  })
-                }
-              />
+          <AnimatePresence mode="wait" initial={false}>
+            {graph ? (
+              <motion.div
+                className="graphframe"
+                key="graph"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.13 }}
+              >
+                <Graph inline onSelect={(i) => select(i, true)} />
+              </motion.div>
             ) : (
-              <p>{selected.text}</p>
+              <motion.div
+                className="sourcefile"
+                key={id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+              >
+                <div className="paper">
+                  <div className="row">
+                    <FileText />
+                    <code>{id}</code>
+                    <span className={"tag " + meta?.kind.split(" ")[0]}>
+                      {meta?.kind ?? "Unclassified"}
+                    </span>
+                    <button
+                      className="ml-auto icon"
+                      aria-label="Expand document"
+                      aria-expanded={detail}
+                      onClick={() => expand(!detail)}
+                    >
+                      {detail ? <ChevronDown /> : <ChevronRight />}
+                    </button>
+                  </div>
+                  <motion.div
+                    initial={false}
+                    animate={{
+                      height: detail ? "auto" : 0,
+                      opacity: detail ? 1 : 0,
+                    }}
+                    className="overflow-hidden"
+                    inert={!detail}
+                  >
+                    {edit ? (
+                      <textarea
+                        aria-label="Document text"
+                        rows={4}
+                        autoFocus
+                        value={selected.text}
+                        onChange={(e) =>
+                          modify({
+                            documents: documents.map((d) =>
+                              d.id === id ? { ...d, text: e.target.value } : d,
+                            ),
+                          })
+                        }
+                      />
+                    ) : (
+                      <p>{selected.text}</p>
+                    )}
+                    {meta && (
+                      <div className="row muted">
+                        {evidence.includes(id) && <BookmarkCheck />}
+                        {meta.reason}
+                      </div>
+                    )}
+                  </motion.div>
+                </div>
+                {meta && report && (
+                  <section className="provenance">
+                    <h3>Source details</h3>
+                    <dl>
+                      <dt>Classification</dt>
+                      <dd>{meta.kind}</dd>
+                      <dt>Applies to</dt>
+                      <dd>
+                        {meta.drive ??
+                          meta.student ??
+                          (meta.rule ? report.drive : "—")}
+                      </dd>
+                      {meta.facts.map((f, i) => (
+                        <div className="contents" key={i}>
+                          <dt>{f.field}</dt>
+                          <dd>{String(f.value)}</dd>
+                        </div>
+                      ))}
+                      {report.supersedes
+                        .filter((edge) => edge.from === id)
+                        .map((e) => (
+                          <div className="contents" key={e.to + e.field}>
+                            <dt>Supersedes</dt>
+                            <dd>
+                              <button
+                                className="ref"
+                                onClick={() => select(e.to)}
+                              >
+                                {e.to}
+                              </button>
+                            </dd>
+                          </div>
+                        ))}
+                    </dl>
+                    {report.checks.some(
+                      (c) => c.policy.includes(id) || c.ids.includes(id),
+                    ) && (
+                      <>
+                        <h3>Linked requirements</h3>
+                        {report.checks
+                          .filter(
+                            (c) => c.policy.includes(id) || c.ids.includes(id),
+                          )
+                          .map((c, i) => (
+                            <div key={i} className="row linked">
+                              <GitBranch />
+                              {c.label}
+                              <div className="ml-auto row">
+                                {[...new Set([...c.ids, ...c.policy])]
+                                  .filter((d) => d !== id)
+                                  .map((d) => (
+                                    <button
+                                      key={d}
+                                      className="ref"
+                                      onClick={() => select(d)}
+                                    >
+                                      {d}
+                                    </button>
+                                  ))}
+                              </div>
+                            </div>
+                          ))}
+                      </>
+                    )}
+                  </section>
+                )}
+              </motion.div>
             )}
-            {meta && (
-              <div className="row muted">
-                {evidence.includes(id) && <BookmarkCheck />}
-                {meta.reason}
-              </div>
-            )}
-          </div>
+          </AnimatePresence>
         </div>
-        <button className="primary w-full" onClick={analyze}>
-          {busy ? (
-            <LoaderCircle className="animate-spin" />
-          ) : (
-            <Play fill="currentColor" />
-          )}
-          {busy ? "Analyzing records…" : "Run analysis"}
-        </button>
-        {error && <p role="alert">{error}</p>}
-        <button
-          className="textbtn mx-auto mt-4"
-          onClick={() => save(case_id, packet)}
-        >
-          <Download />
-          Export case
-        </button>
       </fieldset>
       <section className="results" ref={result} aria-live="polite">
         <div className="row between">
           <h2>
             <ListChecks />
-            Decision
+            Final verdict
           </h2>
-          {report && (
-            <span className="row muted">
-              <Clock3 />
-              {report.ms} ms
-            </span>
+          {report?.source === "Sample · offline" ? (
+            <small>Sample</small>
+          ) : (
+            report && (
+              <span className="row muted">
+                <Clock3 />
+                {report.ms} ms
+              </span>
+            )
           )}
         </div>
+        {error && <p role="alert">{error}</p>}
         {busy ? (
           <p>Checking {documents.length} records…</p>
         ) : report && answer ? (
           <>
-            <div className={"summary " + answer.decision}>
+            <motion.div
+              initial={{ opacity: 0, y: 7 }}
+              animate={{ opacity: 1, y: 0 }}
+              key={answer.decision}
+              className={"summary " + answer.decision}
+            >
               <Verdict answer={answer} />
               <p>
                 {answer.decision === "eligible"
@@ -369,7 +556,7 @@ export default function Workspace() {
                     ? "Verified records rule out every qualifying path."
                     : "The available records cannot establish eligibility. Check missing or conflicting evidence."}
               </p>
-            </div>
+            </motion.div>
             <h3>Requirements</h3>
             {report.checks.map((c, i) => {
               const Icon =
@@ -413,7 +600,7 @@ export default function Workspace() {
             <Link className="graphlink" href="/evidence">
               View evidence graph <ArrowUpRight />
             </Link>
-            <div className="row between pt-4 border-t border-stone-200">
+            <div className="row between exportrow">
               <span className="muted">{report.source}</span>
               <CopyButton text={JSON.stringify(answer, null, 2)} />
             </div>
@@ -424,6 +611,14 @@ export default function Workspace() {
             decision.
           </p>
         )}
+        <div className="runtime">
+          <i className={provider ? "ready" : ""} />
+          {provider === undefined
+            ? "Provider status unavailable"
+            : provider
+              ? "OpenRouter configured"
+              : "Offline · OpenRouter key required"}
+        </div>
       </section>
       <dialog ref={modal}>
         <h2>Import case JSON</h2>

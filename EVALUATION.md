@@ -7,3 +7,7 @@ The local production build was tested in headless Chromium with scripts/browser.
 Scoring awards 40 for a correct decision and takes the maximum of 120 times common IDs divided by the sum of expected and submitted counts across accepted sets. Invalid answers receive zero. Counterfactual consistency is the proportion of complete labeled pairs with both expected decisions correct.
 
 Set LIVE_TEST=1 and export OPENROUTER_API_KEY in the test environment to run the paid live test with npm test. This test changes the question to bypass local parsing. Review model classification and proof quality on fresh language before judging.
+
+## Redesign regression
+
+The updated provider and offline test setup passed 118 tests with one live test skipped. A randomized unseen packet was rejected offline with 503. The routing test intercepts network transport to verify the full packet and a rejected credential, without synthesizing a model decision. An unauthenticated POST to the actual OpenRouter endpoint returned 401. Model accuracy remains unmeasured.

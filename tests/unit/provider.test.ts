@@ -25,3 +25,29 @@ it("fails closed on malformed extraction", async () => {
   );
   await expect(openrouter(demo)).rejects.toMatchObject({ status: 502 });
 });
+import { unseen } from "../integration/unseen";
+import { analyze } from "../../lib/engine";
+import { local } from "../../lib/ai/local";
+it("does not decide unseen cases without credentials", async () => {
+  vi.stubEnv("OPENROUTER_API_KEY", "");
+  const { packet } = unseen();
+  expect(local(packet)).toBeUndefined();
+  await expect(analyze(packet)).rejects.toMatchObject({ status: 503 });
+});
+it("routes both familiar and unseen packets to OpenRouter when configured and never silently falls back", async () => {
+  vi.stubEnv("OPENROUTER_API_KEY", "unit-test");
+  vi.stubEnv("AI_PROVIDER", "openrouter");
+  vi.stubEnv("AI_MODEL", "unit-model");
+  for (const p of [demo, unseen().packet]) {
+    const request = vi.fn<
+      (url: string, init: RequestInit) => Promise<Response>
+    >(async () => new Response("", { status: 401 }));
+    vi.stubGlobal("fetch", request);
+    await expect(analyze(p)).rejects.toMatchObject({ status: 502 });
+    const [url, init] = request.mock.calls[0];
+    expect(url).toEqual("https://openrouter.ai/api/v1/chat/completions");
+    const body = JSON.parse(String(init.body));
+    expect(body.model).toBe("unit-model");
+    expect(JSON.parse(body.messages[1].content)).toEqual(p);
+  }
+});
