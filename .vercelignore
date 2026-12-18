@@ -1,7 +1,9 @@
 .taste-skill
 .env*
+!.env.example
 brief.txt
 node_modules
 .next
 .git
 *.tsbuildinfo
+public/source/
