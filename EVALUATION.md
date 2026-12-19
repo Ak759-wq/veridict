@@ -115,3 +115,9 @@ Production aeaee4e. OpenRouter sample 30 records eligible D1 D3 D5 (7.7 seconds)
 ## Submission verification
 
 [Read-only benchmark report](public/benchmarks.md) summarizes the recorded runs above. No new live score was collected. In offline handler tests 20 simultaneous identical requests shared one mocked extraction. All 130 distinct case IDs from one simulated IP succeeded under a mocked provider, including requests above the 64-key sharing bound. Changing packet content, order or provider configuration caused independent calls. Expired entries and upstream 429 errors allowed new calls. The Vercel active firewall configuration lookup returned “Config not found”. This provides no guarantee against external throttling or platform protections. No paid calls or provider changes were made.
+
+### Release 72e4e4d
+
+TypeScript, ESLint, a production build, both browser scripts and local HTTP checks passed. Next.js warned about multiple workspace lockfiles in the isolated local build. Enabling packet export yielded 219 passing tests with two gated tests skipped (live extraction and scoring external responses). The latter needs a complete response directory. The clean build returned exact two-field answers for all three verdicts on 30-document offline examples. Missing credentials for unsupported text returned 503. Public invalid POSTs returned 400 with no-store, and the production status route reported configured. Public successful inference remains untested on this build. The supplied brief calls its input schema provisional.
+
+All 84 expected source files matched Vercel’s manifest. The deployment excludes brief.txt and .gitignore and adds generated next-env.d.ts. No changes to application UI, navigation, animations or model settings. The static report is available at https://fleet-lagoon-eqmktee.vercel.app/benchmarks.md.

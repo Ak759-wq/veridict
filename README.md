@@ -59,3 +59,14 @@ The judging route shares up to 64 concurrent identical-packet analyses per proce
 There is no per-IP application quota. Vercel protections, upstream limits, timeouts and account balance can still prevent judging. OpenRouter receives at most two attempts with 24-second deadlines. A long Retry-After can return 429 immediately. Avoid restrictive shared-IP firewall rules for judges. A public endpoint with funded credentials can incur charges even with caching.
 
 The server also accepts OPENROUTER_KEY as a legacy fallback. The default model is paid. The [OpenRouter catalog](https://openrouter.ai/api/v1/models) listed google/gemma-4-26b-a4b-it:free, google/gemma-4-31b-it:free and z-ai/glm-5.3:free at zero input and output token prices with response_format support during review. These are candidates only. Availability, quotas, actual JSON compliance, speed and extraction quality remain unverified. No model switch or automatic fallback was added. A configured status cannot establish pricing or a working credential.
+
+## Verified production deployment
+
+Vercel deployment `dpl_Hu5qbgKjzJfV1tidVjZvNYKBvepS` serves commit
+`72e4e4d712313da5d3ba2f0e42e3e8f16c1dc86c` at the production URL above.
+The subsequent documentation commit records verification only. The supplied
+brief labels the input mapping provisional. No separate official dataset schema
+was available. The final release received offline successful-response tests
+and public request validation tests only. A configured OpenRouter credential
+is present. No project AI_MODEL override appeared in production settings.
+Assume the paid default can be used for valid requests.
