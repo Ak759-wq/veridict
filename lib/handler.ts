@@ -1,3 +1,4 @@
+import { judge } from "./judging";
 import { mapped, packet, Fault } from "./schemas";
 import { analyze } from "./engine";
 export async function handle(request: Request, detail = false) {
@@ -32,8 +33,8 @@ export async function handle(request: Request, detail = false) {
           .join("; "),
         400,
       );
-    const r = await analyze(p.data);
-    return Response.json(detail ? r : r.answer, {
+    const r = detail ? await analyze(p.data) : await judge(p.data);
+    return Response.json(r, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (e) {
@@ -43,6 +44,9 @@ export async function handle(request: Request, detail = false) {
         : e instanceof SyntaxError
           ? new Fault("Invalid JSON", 400)
           : new Fault("Analysis failed", 500);
-    return Response.json({ error: f.message }, { status: f.status });
+    return Response.json(
+      { error: f.message },
+      { status: f.status, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

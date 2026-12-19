@@ -123,7 +123,7 @@ it("does not repair unknown padded citations for scoring", () => {
 });
 it("aborts stalled transport on both deadlines with separate signals", async () => {
   vi.useFakeTimers();
-  vi.stubEnv("OPENROUTER_API_KEY", "offline-canary");
+  vi.stubEnv("OPENROUTER_API_KEY", "offline-stalled");
   vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
     const c = new AbortController();
     setTimeout(() => c.abort(new DOMException("expired", "TimeoutError")), ms);
