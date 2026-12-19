@@ -3,7 +3,7 @@ import type { Context } from "./authority";
 import type { Rule } from "../ai/schema";
 import { answer, Fault } from "../schemas";
 import { evaluate } from "./decision";
-import { cmp } from "./evidence-optimizer";
+import { cmp, covers } from "./evidence-optimizer";
 // Independent Boolean replay over frozen authority, without enumerating proofs.
 export function replay(c: Context, ids: string[]) {
   function read(r: Rule): boolean | null {
@@ -65,25 +65,32 @@ export function replay(c: Context, ids: string[]) {
   return result;
 }
 export function verify(c: Context, r: ReturnType<typeof evaluate>) {
-  const evidence = r.proofs.slice().sort(cmp)[0];
-  if (!evidence?.length)
-    throw new Fault("No sufficient proof within 1–5 citations");
   const truth = r.state === "PASS" ? true : r.state === "FAIL" ? false : null;
   const ids = c.records.map((d) => d.id);
-  if (
-    evidence.some((i) => !ids.includes(i)) ||
-    replay(c, ids) !== truth ||
-    replay(c, evidence) !== truth ||
-    (truth !== null &&
-      evidence.some(
-        (id) =>
-          replay(
-            c,
-            evidence.filter((i) => i !== id),
-          ) === truth,
-      ))
-  )
-    throw new Fault("Proof verification failed");
+  if (!r.proofs.length)
+    throw new Fault("No sufficient proof within 1–5 citations");
+  if (replay(c, ids) !== truth) throw new Fault("Proof verification failed");
+  // Null replay alone is vacuous: even unrelated records replay as null.
+  // Require a complete witness from the frozen packet for uncertainty.
+  function sufficient(candidate: string[]) {
+    return (
+      replay(c, candidate) === truth &&
+      (truth !== null || covers(r.plan, new Set(candidate)))
+    );
+  }
+  const evidence = r.proofs
+    .slice()
+    .sort(cmp)
+    .find(
+      (candidate) =>
+        candidate.length >= 1 &&
+        candidate.length <= 5 &&
+        new Set(candidate).size === candidate.length &&
+        candidate.every((id) => ids.includes(id)) &&
+        sufficient(candidate) &&
+        candidate.every((id) => !sufficient(candidate.filter((i) => i !== id))),
+    );
+  if (!evidence) throw new Fault("Proof verification failed");
   return answer.parse({
     decision:
       truth === null ? "insufficient_info" : truth ? "eligible" : "ineligible",

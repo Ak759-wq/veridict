@@ -1,7 +1,7 @@
 import { comparable, ruleKey } from "./rules";
 import type { Rule, Atom } from "../ai/schema";
 import type { Context } from "./authority";
-import { combine, prune, Proofs } from "./evidence-optimizer";
+import { covers, optimize, prune, type Plan } from "./evidence-optimizer";
 export type State = "PASS" | "FAIL" | "UNKNOWN" | "CONFLICT";
 export type Check = {
   label: string;
@@ -10,35 +10,35 @@ export type Check = {
   actual: string;
   policy: string[];
 };
-type Result = { state: State; proofs: Proofs };
+type Result = { state: State; proofs: Plan };
 function join(parts: Result[], and: boolean): Result {
   const decisive = and ? "FAIL" : "PASS",
     other = and ? "PASS" : "FAIL";
   const single = parts.filter((p) => p.state === decisive);
   if (single.length)
-    return { state: decisive, proofs: prune(single.flatMap((p) => p.proofs)) };
+    return { state: decisive, proofs: { any: single.map((p) => p.proofs) } };
   if (parts.every((p) => p.state === other))
-    return { state: other, proofs: combine(parts.map((p) => p.proofs)) };
+    return { state: other, proofs: { all: parts.map((p) => p.proofs) } };
   const conflict = parts.filter((p) => p.state === "CONFLICT");
-  // A failing alternative must be established to explain why a missing branch matters.
-  if (and && conflict.length)
+  if (and) {
+    // Compare complete uncertainty witnesses. A bare missing field has
+    // no citation of its own and cannot displace a documented conflict
+    // under the same policy. Independent scopes carry their own policy IDs.
+    const witnesses = parts.filter(
+      (p) =>
+        p.state === "CONFLICT" ||
+        (p.state === "UNKNOWN" &&
+          (!conflict.length || !covers(p.proofs, new Set()))),
+    );
     return {
-      state: "CONFLICT",
-      proofs: prune(conflict.flatMap((p) => p.proofs)),
+      state: conflict.length ? "CONFLICT" : "UNKNOWN",
+      proofs: { any: witnesses.map((p) => p.proofs) },
     };
-  // A missing conjunct is sufficient, but retain any failed alternatives
-  // needed to demonstrate that the conjunct remains unresolved.
-  if (and)
-    return {
-      state: "UNKNOWN",
-      proofs: prune(
-        parts.filter((p) => p.state === "UNKNOWN").flatMap((p) => p.proofs),
-      ),
-    };
-
+  }
+  // All routes must be accounted for to explain an unresolved disjunction.
   return {
     state: conflict.length ? "CONFLICT" : "UNKNOWN",
-    proofs: combine(parts.map((p) => p.proofs)),
+    proofs: { all: parts.map((p) => p.proofs) },
   };
 }
 function test(a: Atom, v: Atom["value"]): State {
@@ -182,13 +182,15 @@ export function evaluate(c: Context) {
       groups.push({ state: "CONFLICT", proofs: conflicts });
     } else {
       const a = walk(docs[0].rule!, ids);
-      groups.push({ ...a, proofs: combine([ids.map((id) => [id]), a.proofs]) });
+      groups.push({ ...a, proofs: { all: [ids.map((id) => [id]), a.proofs] } });
     }
   }
   if (!groups.length) {
     const options = c.drafts.length
       ? c.drafts
-      : c.records.filter((d) => c.facts.some((f) => f.id === d.id));
+      : c.records.filter(
+          (d) => c.facts.some((f) => f.id === d.id) || c.waivers.includes(d),
+        );
     checks.push({
       label: "Final policy missing",
       policy: [],
@@ -196,12 +198,14 @@ export function evaluate(c: Context) {
       ids: options.map((d) => d.id),
       actual: "Missing",
     });
-    return {
-      checks,
-      state: "UNKNOWN" as const,
-      proofs: options.map((d) => [d.id]),
-    };
+    const proofs = options.map((d) => [d.id]);
+    return { checks, state: "UNKNOWN" as const, proofs, plan: proofs };
   }
   const result = join(groups, true);
-  return { ...result, checks };
+  return {
+    state: result.state,
+    proofs: optimize(result.proofs),
+    plan: result.proofs,
+    checks,
+  };
 }
