@@ -2,6 +2,7 @@
 import { createContext, useContext, useState } from "react";
 import { motion, MotionConfig } from "motion/react";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import {
   PanelsTopLeft,
@@ -66,18 +67,43 @@ export default function Shell({
     <Store.Provider value={{ session, update, reset: () => update(base) }}>
       <MotionConfig reducedMotion="user">
         <div className={home ? "site" : work ? "desk" : "tools"}>
-          <header>
+          <header
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && open) {
+                toggle(false);
+                e.currentTarget
+                  .querySelector<HTMLButtonElement>(".menu")
+                  ?.focus();
+              }
+            }}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
+            }}
+          >
             <div className="top">
               <Link href="/" className="logo" onClick={() => toggle(false)}>
-                <svg viewBox="0 0 36 32" aria-hidden>
-                  <path
-                    fill="currentColor"
-                    d="M0 5h8l9 15L29 0h7L17 32zM11 5h12l-6 10z"
-                  />
-                </svg>
-                VERIDICT
+                <Image
+                  src="/icon.svg"
+                  alt=""
+                  width={40}
+                  height={40}
+                  unoptimized
+                  priority
+                />
+                Veridict
               </Link>
+              <button
+                className="menu"
+                aria-label="Toggle navigation"
+                aria-controls="main-navigation"
+                aria-expanded={open}
+                onClick={() => toggle(!open)}
+              >
+                {open ? <X /> : <Menu />}
+              </button>
               <nav
+                id="main-navigation"
+                aria-label="Main"
                 className={open ? "opened" : ""}
                 onClick={() => toggle(false)}
               >
@@ -105,19 +131,15 @@ export default function Shell({
                 )}
               </nav>
               {home && (
-                <Link href="/workspace" className="navcta">
+                <Link
+                  href="/workspace"
+                  className="navcta"
+                  onClick={() => toggle(false)}
+                >
                   Open Workspace
                   <ArrowUpRight />
                 </Link>
               )}
-              <button
-                className="menu"
-                aria-label="Toggle navigation"
-                aria-expanded={open}
-                onClick={() => toggle(!open)}
-              >
-                {open ? <X /> : <Menu />}
-              </button>
             </div>
           </header>
           <motion.main

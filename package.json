@@ -15,6 +15,7 @@
   "author": "",
   "type": "module",
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@xyflow/react": "^13.1.0",
     "geist": "^1.10.0",

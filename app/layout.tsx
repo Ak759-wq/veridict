@@ -1,4 +1,4 @@
-import { GeistSans } from "geist/font/sans";
+import "@fontsource-variable/dm-sans/standard.css";
 import { GeistMono } from "geist/font/mono";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./globals.css";
@@ -16,7 +16,7 @@ export default async function Layout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={GeistSans.variable + " " + GeistMono.variable}>
+    <html lang="en" className={GeistMono.variable}>
       <body>
         <Shell initial={sampleReport()}>{children}</Shell>
       </body>
