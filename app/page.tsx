@@ -56,19 +56,43 @@ function Scene({ index }: { index: number }) {
         <code>0{index + 1} / 03</code>
       </div>
       {index === 0 ? (
-        <div className="recordgrid">
-          {sample.documents.map(({ id }, i) => (
-            <motion.div
-              key={id}
-              initial={{ opacity: 0.3 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: i * 0.024 }}
-              className={["D1", "D3", "D5"].includes(id) ? "lit" : ""}
-            >
-              <FileText />
-              {id}
-            </motion.div>
-          ))}
+        <div className="sorting">
+          <div className="paperfan">
+            {["Final policy", "Transcript", "Backlogs"].map((name, i) => (
+              <motion.div
+                key={name}
+                initial={{ y: 28, opacity: 0, rotate: 0 }}
+                animate={{
+                  y: i === 1 ? -12 : 7,
+                  opacity: 1,
+                  rotate: (i - 1) * 13,
+                }}
+                transition={{ delay: 0.16 * i, duration: 0.55 }}
+              >
+                <code>D{2 * i + 1}</code>
+                <FileText />
+                <b>{name}</b>
+                <i />
+                <i />
+                <i />
+              </motion.div>
+            ))}
+          </div>
+          <div className="recordstrip" aria-hidden="true">
+            {sample.documents.map(({ id }, i) => (
+              <motion.i
+                key={id}
+                className={["D1", "D3", "D5"].includes(id) ? "chosen" : ""}
+                initial={{ scaleY: 0 }}
+                animate={{ scaleY: 1 }}
+                transition={{ delay: i * 0.021 }}
+              />
+            ))}
+          </div>
+          <div className="row between">
+            <span>30 records</span>
+            <span>3 selected</span>
+          </div>
         </div>
       ) : index === 1 ? (
         <div className="compare">
@@ -128,7 +152,9 @@ function Counter() {
     <section className="experiment wrap">
       <div>
         <span className="eyeline">Counterfactual lab</span>
-        <h2>Change one fact.</h2>
+        <h2>
+          Change <em>one fact.</em>
+        </h2>
         <p>
           Would Asha still qualify with a lower grade? Keep the policy and
           backlog record fixed and run the same decision engine.
@@ -136,7 +162,9 @@ function Counter() {
       </div>
       <div className="experimentpanel">
         <label>
-          Verified CGPA · {grade}
+          <span className="row between">
+            Verified CGPA <output>{grade}</output>
+          </span>
           <input
             aria-label="CGPA"
             type="range"
@@ -146,6 +174,7 @@ function Counter() {
             value={grade}
             onChange={(e) => {
               choose(Number(e.target.value).toFixed(1));
+              fail("");
               set(undefined);
             }}
             disabled={busy}
@@ -268,15 +297,12 @@ export default function Landing() {
           },
         );
       }
-      gsap.utils.toArray<HTMLElement>(".story article").forEach((element, i) =>
-        ScrollTrigger.create({
-          trigger: element,
-          start: "top 59%",
-          end: "bottom 59%",
-          onEnter: () => set(i),
-          onEnterBack: () => set(i),
-        }),
-      );
+      ScrollTrigger.create({
+        trigger: ".journey",
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: ({ progress }) => set(Math.min(2, Math.floor(progress * 3))),
+      });
     }, root);
     return () => ctx.revert();
   }, []);
@@ -364,41 +390,85 @@ export default function Landing() {
           </div>
         </div>
       </section>
-      <section id="pipeline" className="pipeline">
-        <ol className="wrap">
-          {steps.map(([name, Icon]) => (
-            <li key={name}>
-              <Icon />
-              {name}
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="story wrap" id="demo">
-        <div>
-          {scenes.map(([title, desc], i) => (
-            <article key={title} className={stage === i ? "current" : ""}>
-              <span className="eyeline">0{i + 1} / 03</span>
-              <h2>{title}</h2>
-              <p>{desc}</p>
-              <div className="compactscene">
-                <Scene index={i} />
-              </div>
-            </article>
-          ))}
-        </div>
-        <div className="stick">
-          <Scene index={stage} />
-        </div>
-      </section>
-      <Counter />
-      <footer className="wrap row between">
-        <Link href="/workspace" className="launch">
-          Launch Workspace
-          <ArrowUpRight />
-        </Link>
-        <Link href="/docs">API Docs ↗</Link>
-      </footer>
+      <div className="beyond">
+        <section id="pipeline" className="pipeline">
+          <div className="wrap">
+            <span className="eyeline">How it works</span>
+            <h2>
+              From records to <em>a verdict.</em>
+            </h2>
+            <ol>
+              {steps.map(([name, Icon]) => (
+                <li key={name}>
+                  <span>
+                    <Icon />
+                  </span>
+                  {name}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section className="journey" id="demo">
+          <div className="story wrap">
+            <div>
+              <span className="eyeline">
+                <i />
+                Asha’s placement review
+              </span>
+              <h2>
+                30 records. <em>Three that matter.</em>
+              </h2>
+              {scenes.map(([title, desc], i) => (
+                <article key={title} className={stage === i ? "current" : ""}>
+                  <h3>
+                    <button
+                      aria-expanded={stage === i}
+                      onClick={() => {
+                        const track = document.getElementById("demo")!;
+                        const offset = track.offsetHeight - window.innerHeight;
+                        window.scrollBy({
+                          top:
+                            track.getBoundingClientRect().top +
+                            (offset * (i + 0.5)) / 3,
+                          behavior: reduce ? "instant" : "smooth",
+                        });
+                      }}
+                    >
+                      <code>0{i + 1}</code>
+                      {title}
+                      <ArrowRight />
+                    </button>
+                    <span>
+                      0{i + 1} / {title}
+                    </span>
+                  </h3>
+                  <p>{desc}</p>
+                  <div className="compactscene">
+                    <Scene index={i} />
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="stick">
+              <Scene index={stage} />
+            </div>
+          </div>
+        </section>
+        <Counter />
+        <footer>
+          <h2>
+            What does your <em>evidence say?</em>
+          </h2>
+          <div className="row">
+            <Link href="/workspace" className="launch">
+              Launch Workspace
+              <ArrowUpRight />
+            </Link>
+            <Link href="/docs">API Docs ↗</Link>
+          </div>
+        </footer>
+      </div>
       {show && <Demo close={() => toggle(false)} />}
     </div>
   );

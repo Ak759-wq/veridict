@@ -49,7 +49,7 @@ try {
             .getByText("Resolve competing policies.")
             .waitFor();
           await btn("Close demo").click();
-          await p.locator(".story article").last().scrollIntoViewIfNeeded();
+          await p.locator(".story article button").last().click();
           await p.locator(".stick strong").waitFor();
           await p.getByLabel("CGPA", { exact: true }).fill("6.5");
           await btn("Test this grade").click();
