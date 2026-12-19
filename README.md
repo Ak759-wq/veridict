@@ -7,7 +7,7 @@ A campus placement eligibility workspace for the Klymb.ai Context War brief. Thi
 
 Use Node 24 and npm. Run `npm ci` then `npm run dev`. Open http://localhost:3000. Launch Workspace opens /workspace. The initial 30-record packet includes the four demonstration records plus labeled noise. Local rule analysis works immediately. Use Load sample for the exact four-record example.
 
-To enable OpenRouter runtime extraction, copy .env.example to .env.local and set OPENROUTER_API_KEY server-side. Restart the process. AI_PROVIDER defaults to openrouter. AI_MODEL defaults to openai/gpt-4.1-mini. The model catalog advertises response_format support. Live extraction has not been verified. No Gemini dependency. A request that needs a model and lacks a key returns 503. Never expose the key with a NEXT_PUBLIC prefix. No persistent database. Changes live in the current tab until refresh. Export JSON to keep edits.
+To enable OpenRouter runtime extraction, copy .env.example to .env.local and set OPENROUTER_API_KEY server-side. Restart the process. AI_PROVIDER defaults to openrouter. AI_MODEL defaults to openai/gpt-4.1-mini. The model catalog advertises response_format support. Live extraction was verified on a synthetic correction case. No Gemini dependency. A request that needs a model and lacks a key returns 503. Never expose the key with a NEXT_PUBLIC prefix. No persistent database. Changes live in the current tab until refresh. Export JSON to keep edits.
 
 ## Interface
 
@@ -50,3 +50,5 @@ Use an unconfigured server for offline browser and batch testing. Run `node scri
 
 Deployed b2335bb0fcb08abb61476af007abf35d1384a9aa to a temporary Vercel release at https://fleet-lagoon-eqmktee.tmp.now without a model credential. Verified the landing page, workspace, demo response, diagnostics, duplicate rejection, 30-record case and missing-key 503 over HTTPS. Claim the deployment in Vercel before it expires, configure server variables, and redeploy for live extraction.
 The server also accepts OPENROUTER_KEY when OPENROUTER_API_KEY is absent or blank.
+
+Production release db01117 at https://fleet-lagoon-eqmktee.vercel.app supersedes the temporary deployment. Verified both endpoints with OpenRouter enabled.
