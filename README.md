@@ -3,11 +3,17 @@ Every decision deserves proof.
 
 A campus placement eligibility workspace for the Klymb.ai Context War brief. This is an independent implementation. The bundled cases are synthetic. No official qualifying set was supplied.
 
+## Submission
+
+[Application](https://fleet-lagoon-eqmktee.vercel.app) · [Workspace](https://fleet-lagoon-eqmktee.vercel.app/workspace) · [Source](https://github.com/Ak759-wq/Ak759-wq-veridict) · [Benchmark report](public/benchmarks.md) · [Disclosures](PREBUILT.md) · [Development log](PROMPTS.md)
+
+Send POST requests to `https://fleet-lagoon-eqmktee.vercel.app/api/context-war` with JSON fields `case_id`, `question` and `documents` (an array of objects with string `id` and `text`). The brief uses 30 documents. The server supports 1–60, up to 4,000 characters each and 128,000 bytes total. Success contains only `decision` (eligible, ineligible or insufficient_info) and `evidence` (1–5 unique input IDs). Errors carry no verdict. Failed requests can score zero.
+
 ## Run locally
 
 Use Node 24 and npm. Run `npm ci` then `npm run dev`. Open http://localhost:3000. Launch Workspace opens /workspace. The initial 30-record packet includes the four demonstration records plus labeled noise. Local rule analysis works immediately. Use Load sample for the exact four-record example.
 
-To enable OpenRouter runtime extraction, copy .env.example to .env.local and set OPENROUTER_API_KEY server-side. Restart the process. AI_PROVIDER defaults to openrouter. AI_MODEL defaults to openai/gpt-4.1-mini. The model catalog advertises response_format support. Live extraction was verified on a synthetic correction case. No Gemini dependency. A request that needs a model and lacks a key returns 503. Never expose the key with a NEXT_PUBLIC prefix. No persistent database. Changes live in the current tab until refresh. Export JSON to keep edits.
+To enable OpenRouter runtime extraction, copy .env.example to .env.local and set OPENROUTER_API_KEY server-side. Restart the process. AI_PROVIDER defaults to openrouter. AI_MODEL defaults to openai/gpt-4.1-mini. The model catalog advertises response_format support. In an earlier release live extraction was verified on a synthetic correction case. No Gemini dependency. A request that needs a model and lacks a key returns 503. Never expose the key with a NEXT_PUBLIC prefix. No persistent database. Changes live in the current tab until refresh. Export JSON to keep edits.
 
 ## Interface
 
@@ -32,9 +38,9 @@ POST application/json to /api/context-war. The demo and HTTP assertions are in s
 
 ## Checks and deployment
 
-Run npm run lint, npm run check, npm test and npm run build. Start with npm start. For a local Chromium installation run CHROME=/path/to/chromium npm run browser. Run node scripts/http.mjs https://YOUR-HOST for API smoke checks. See EVALUATION.md for results.
+Run npm run lint, npm run check, npm test and npm run build. Start with npm start. For a local Chromium installation run CHROME=/path/to/chromium npm run browser. Run node scripts/http.mjs http://localhost:3000 for API smoke checks. See EVALUATION.md for results.
 
-On Vercel use the Next.js preset and Node 24. Configure the server variables from .env.example and redeploy after changes. Both routes are public by design. Before enabling paid calls set a key spending limit, configure firewall rate limits at the host and monitor usage. No authentication, data storage or built-in distributed rate limiter. No real student data should be submitted.
+On Vercel use the Next.js preset and Node 24. Configure the server variables from .env.example and redeploy after changes. Both routes are public by design. Before enabling paid calls set a key spending limit, configure firewall rate limits at the host and monitor usage. No authentication, persistent packet storage or built-in distributed rate limiter. No real student data should be submitted.
 
 ## Verify the model
 
@@ -46,10 +52,10 @@ LIVE_TEST=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run --proj
 
 Use an unconfigured server for offline browser and batch testing. Run `node scripts/verify-motion.mjs` with BASE_URL set to the server URL and CHROME pointing to a Chromium binary. Never submit confidential records.
 
-## Release record
+## Judging reliability and model costs
 
-Deployed b2335bb0fcb08abb61476af007abf35d1384a9aa to a temporary Vercel release at https://fleet-lagoon-eqmktee.tmp.now without a model credential. Verified the landing page, workspace, demo response, diagnostics, duplicate rejection, 30-record case and missing-key 503 over HTTPS. Claim the deployment in Vercel before it expires, configure server variables, and redeploy for live extraction.
-The server also accepts OPENROUTER_KEY when OPENROUTER_API_KEY is absent or blank.
+The judging route shares up to 64 concurrent identical-packet analyses per process across distinct keys. Further distinct keys proceed independently. A SHA-256 digest covers the validated ordered packet and server model, provider and credential settings. A process keeps up to 128 successful answers for reuse within 60 seconds, with lazy expiry and oldest-first eviction. It stores no raw documents in the completed cache. Errors and detailed analyses bypass reuse. HTTP responses specify no-store. A wrong but structurally valid verdict can repeat during that minute. Separate Vercel instances and cold starts can repeat work.
 
-Production release db01117 at https://fleet-lagoon-eqmktee.vercel.app supersedes the temporary deployment. Verified both endpoints with OpenRouter enabled.
-Production aeaee4e fixes full-packet extraction. The server binds exact input text by ID and verifies explicitly classified noise, coverage, uniqueness and supplied quotes. Incomplete structured results are retried once within the overall two-attempt budget.
+There is no per-IP application quota. Vercel protections, upstream limits, timeouts and account balance can still prevent judging. OpenRouter receives at most two attempts with 24-second deadlines. A long Retry-After can return 429 immediately. Avoid restrictive shared-IP firewall rules for judges. A public endpoint with funded credentials can incur charges even with caching.
+
+The server also accepts OPENROUTER_KEY as a legacy fallback. The default model is paid. The [OpenRouter catalog](https://openrouter.ai/api/v1/models) listed google/gemma-4-26b-a4b-it:free, google/gemma-4-31b-it:free and z-ai/glm-5.3:free at zero input and output token prices with response_format support during review. These are candidates only. Availability, quotas, actual JSON compliance, speed and extraction quality remain unverified. No model switch or automatic fallback was added. A configured status cannot establish pricing or a working credential.

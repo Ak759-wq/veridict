@@ -49,3 +49,9 @@ The user requested a separate raw-document audit, a deployment candidate, and ap
 4. Ran reference-only ablation and variant checks, failure-path HTTP tests, TypeScript, lint, Vitest, and an isolated local production build and route smoke checks. Recorded the limits in EVALUATION.md. No deployment.
 
 The subsequent request “improv the deisgn of this homescreen as well” showed /workspace. Refined the three-panel presentation there after the audit commit, with a floral question header, document selection, source details and verdict styling. Verified Chromium desktop, tablet and phone interactions, the final production build and local API smoke cases with provider credentials disabled. No deployment or model calls.
+
+## Submission preparation
+
+User request excerpts — “Prepare VERIDICT for final Context War hackathon submission.” “Implement safe request deduplication and caching if not already present.” “Do not introduce new features or fabricate evaluation results.”
+
+Repeated judging requests could duplicate inference. Added process-local sharing and bounded success reuse in lib/judging.ts and lib/handler.ts. Added tests/unit/judging.test.ts and gave the stalled transport test in tests/unit/resilience.test.ts a separate provider identity to avoid reusing an earlier success. TypeScript, ESLint and 218 tests passed, with three optional tests skipped. Provider traffic was simulated. No UI or model configuration changes. Added public/benchmarks.md, PREBUILT.md and updated README.md and EVALUATION.md. The cache cannot coordinate separate instances. Real provider capacity remains unknown.
