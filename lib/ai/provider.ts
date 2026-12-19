@@ -3,10 +3,15 @@ import { Fault, Packet } from "../schemas";
 import { validate, Extraction } from "./schema";
 import { local } from "./local";
 export type Provider = (p: Packet) => Promise<Extraction>;
+function runtimeKey() {
+  return (
+    process.env.OPENROUTER_API_KEY?.trim() || process.env.OPENROUTER_KEY?.trim()
+  );
+}
 export function configured() {
   return (
     (process.env.AI_PROVIDER || "openrouter").trim().toLowerCase() ===
-      "openrouter" && Boolean(process.env.OPENROUTER_API_KEY?.trim())
+      "openrouter" && Boolean(runtimeKey())
   );
 }
 export const openrouter: Provider = async (packet) => {
@@ -35,7 +40,7 @@ export const openrouter: Provider = async (packet) => {
           redirect: "error",
           cache: "no-store",
           headers: {
-            Authorization: "Bearer " + process.env.OPENROUTER_API_KEY?.trim(),
+            Authorization: "Bearer " + runtimeKey(),
             "Content-Type": "application/json",
           },
           signal: AbortSignal.timeout(24000),
@@ -81,7 +86,7 @@ export async function extract(p: Packet, provider?: Provider) {
   // The offline grammar is available only on an unconfigured server.
   if (
     !provider &&
-    !process.env.OPENROUTER_API_KEY?.trim() &&
+    !runtimeKey() &&
     (process.env.AI_PROVIDER || "openrouter").toLowerCase() === "openrouter"
   ) {
     const parsed = local(p);

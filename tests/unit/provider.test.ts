@@ -51,3 +51,10 @@ it("routes both familiar and unseen packets to OpenRouter when configured and ne
     expect(JSON.parse(body.messages[1].content)).toEqual(p);
   }
 });
+it("uses the production alias instead of offline parsing", async () => {
+  vi.stubEnv("OPENROUTER_KEY", "test-only");
+  const request = vi.fn(async () => new Response("", { status: 401 }));
+  vi.stubGlobal("fetch", request);
+  await expect(analyze(demo)).rejects.toMatchObject({ status: 502 });
+  expect(request).toHaveBeenCalledTimes(1);
+});

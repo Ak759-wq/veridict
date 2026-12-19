@@ -49,3 +49,4 @@ Use an unconfigured server for offline browser and batch testing. Run `node scri
 ## Release record
 
 Deployed b2335bb0fcb08abb61476af007abf35d1384a9aa to a temporary Vercel release at https://fleet-lagoon-eqmktee.tmp.now without a model credential. Verified the landing page, workspace, demo response, diagnostics, duplicate rejection, 30-record case and missing-key 503 over HTTPS. Claim the deployment in Vercel before it expires, configure server variables, and redeploy for live extraction.
+The server also accepts OPENROUTER_KEY when OPENROUTER_API_KEY is absent or blank.
