@@ -121,3 +121,55 @@ Production aeaee4e. OpenRouter sample 30 records eligible D1 D3 D5 (7.7 seconds)
 TypeScript, ESLint, a production build, both browser scripts and local HTTP checks passed. Next.js warned about multiple workspace lockfiles in the isolated local build. Enabling packet export yielded 219 passing tests with two gated tests skipped (live extraction and scoring external responses). The latter needs a complete response directory. The clean build returned exact two-field answers for all three verdicts on 30-document offline examples. Missing credentials for unsupported text returned 503. Public invalid POSTs returned 400 with no-store, and the production status route reported configured. Public successful inference remains untested on this build. The supplied brief calls its input schema provisional.
 
 All 84 expected source files matched Vercel’s manifest. The deployment excludes brief.txt and .gitignore and adds generated next-env.d.ts. No changes to application UI, navigation, animations or model settings. The static report is available at https://fleet-lagoon-eqmktee.vercel.app/benchmarks.md.
+
+## Targeted scoring audit · engine 2942420
+
+These are synthetic regression results against the [supplied brief](brief.txt).
+No organizer test set, live inference, paid request or production deployment was used.
+
+| [Targeted checks](tests/unit/submission.test.ts) | Baseline 40512f4 | Fixed 2942420 |
+| --- | ---: | ---: |
+| Search limits, independent failure, alternative routes and six-record rejection | 0/6 | 6/6 |
+| Mixed uncertainty and missing policy | 2/5 | 5/5 |
+| Candidate replay, including two deliberately corrupted candidate lists | 0/2 | 2/2 |
+| Concurrent policies, amended terms, corrections, duplicate conflict source, schema and transport | 6/6 | 6/6 |
+| Total assertions grouped by test | 8/19 | 19/19 |
+
+The baseline checkout contains the new tests and the unchanged engine from f3194bf.
+The first 16 tests ran before any fix (8 failures). Three follow-ups ran before
+the uncertainty replay fix (one additional failure on the intermediate engine).
+The table uses a fresh replay of all 19 against the original code. These are
+test counts, not an estimated hackathon score. One failure was an incorrect
+error reason for an impossible proof. Both versions refused to truncate it.
+
+### Findings
+
+- The engine previously expanded every branch before deciding which branches mattered. A 30-record case generated 900 × 210 candidate pairs. Another case had 7⁴ = 2,401 distinct covers. Both exceeded normal search limits. The engine now keeps the logical proof requirements, expands only relevant branches and, on either limit, searches source subsets by increasing size. It preserves full-packet authority, includes indispensable records and cuts branches that cannot cover the remaining requirements. The two cases yielded four and five unique IDs respectively. A shorter OR route and an independent disqualifier each required only two IDs.
+- The exact fallback examines up to five citations with a 500,000-node budget. For at most 30 distinct sources, the include/exclude traversal across sizes 0–5 has at most 412,730 nodes before pruning (sum of 2 × binomial(31, k) − 1). This is a node bound, not a latency guarantee. Larger custom packets can exhaust the budget and return 422. The fallback returns one minimum witness, not every tie.
+- A conflicting conjunct previously suppressed every missing-information alternative. A failed route plus an absent alternative now needs only C and P, versus the three-record conflict. A missing requirement under a separate policy now needs only Q. A verified waiver can serve as partial evidence if the policy is missing. The waiver-only HTTP test changed from 422 to 200 with insufficient_info and D1.
+- The verifier previously tested only the first proof. It now checks candidates in order, including full-packet consistency, ID validity, replay and deletion of each citation. A null replay alone admitted an unrelated ID. Uncertainty now also requires coverage of a complete witness from the original evaluation. Both verifier defects were demonstrated by injecting bad candidate lists directly, not by a live model.
+- Concurrent final rules in the same scope produced uncertainty. A conclusive failure in a separate scope still determined the verdict. Tests passed for restated policy amendments, independent policies, two successive replacements and partial student-record corrections. No authority resolver changes were needed.
+- Mocked HTTP 503 followed by an empty choices array returned HTTP 502 with only an error. The next request recovered with the expected two-field answer. Existing timeout, rate-limit and malformed-response tests also passed. No provider behavior was changed.
+
+### Organizer clarification needed
+
+1. **No citable record.** Sections 1, 2 and 8 require relevant evidence and 1–5 distinct input IDs. They give no exception for a packet containing only noise, unverified claims and other students' records. Internally the result is unknown. The endpoint retains HTTP 422 rather than inventing an ID or returning an empty evidence array. This can score zero. Confirm whether such packets are excluded or have a special convention.
+2. **Same-policy absence plus conflict.** The frozen unknown-with-conflict case expects the policy and conflicting pair. A bare absent field under that same policy supplies no independent source. We preserve this label while comparing separately documented uncertainty proofs by size. Confirm whether the policy alone is also accepted in that case and whether a waiver alone is accepted without a policy.
+3. **Partial policy amendments.** The extraction contract requires a complete revised rule and explicit replacement IDs. An isolated delta in the same scope is indistinguishable from a full replacement that removes a condition. Confirm whether organizers require both original and amendment citations for inherited terms. The tests do not establish live extraction accuracy for such wording.
+
+### Reproduction
+
+Run `node_modules/.bin/vitest run tests/unit/submission.test.ts` at either revision.
+For the full run, use `LIVE_TEST=0 RAW_EXPORT=/tmp/packets.json AUDIT_LOG=/tmp/audit.json npm test` with both provider keys unset.
+The fixed run passed 238 tests across 15 files. Two optional tests were skipped
+(live inference and scoring a separately supplied response directory).
+The existing 200 annotated executions including repeats and permutations and
+104 legacy handler requests all scored 60/60 evidence and 100/100 overall,
+with zero invalid answers and no unstable annotated groups. Mean in-process
+times were 0.368 ms and 1.455 ms respectively. These measurements exclude
+live AI and network time. TypeScript and ESLint passed.
+
+The isolated Next.js production build passed with a workspace lockfile
+warning. Local HTTP requests to that build checked all three verdicts on
+30-document packets with exact JSON equality, duplicated IDs (400) and
+unsupported text without a credential (503). No Vercel request was needed.
