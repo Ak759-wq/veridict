@@ -5,7 +5,7 @@ import { answer, Fault } from "../schemas";
 import { evaluate } from "./decision";
 import { cmp } from "./evidence-optimizer";
 // Independent Boolean replay over frozen authority, without enumerating proofs.
-function replay(c: Context, ids: string[]) {
+export function replay(c: Context, ids: string[]) {
   function read(r: Rule): boolean | null {
     if ("not" in r) {
       const n = read(r.not);

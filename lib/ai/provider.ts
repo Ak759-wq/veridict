@@ -52,7 +52,12 @@ export const openrouter: Provider = async (packet) => {
         const json = await response.json();
         const content = json?.choices?.[0]?.message?.content;
         try {
-          if (typeof content !== "string" || json.error)
+          const reason = json?.choices?.[0]?.finish_reason;
+          if (
+            typeof content !== "string" ||
+            json.error ||
+            (reason != null && reason !== "stop")
+          )
             throw new Fault("Missing structured model output", 502);
           return validateModel(packet, JSON.parse(content));
         } catch (error) {

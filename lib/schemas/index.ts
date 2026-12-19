@@ -1,11 +1,17 @@
 import { z } from "zod";
-const id = z.string().trim().min(1).max(100);
+export const documentId = z
+  .string()
+  .min(1)
+  .max(100)
+  .refine((v) => v === v.trim());
 export const packet = z
   .object({
-    case_id: id,
+    case_id: z.string().trim().min(1).max(100),
     question: z.string().trim().min(1).max(1200),
     documents: z
-      .array(z.object({ id, text: z.string().trim().min(1).max(4000) }))
+      .array(
+        z.object({ id: documentId, text: z.string().trim().min(1).max(4000) }),
+      )
       .min(1)
       .max(60),
   })
@@ -18,13 +24,7 @@ export const decision = z.enum(["eligible", "ineligible", "insufficient_info"]);
 export const answer = z.strictObject({
   decision,
   evidence: z
-    .array(
-      z
-        .string()
-        .min(1)
-        .max(100)
-        .refine((v) => v === v.trim()),
-    )
+    .array(documentId)
     .min(1)
     .max(5)
     .refine((ids) => new Set(ids).size === ids.length),

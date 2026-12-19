@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Fault, Packet } from "../schemas";
+import { Fault, Packet, documentId } from "../schemas";
 const name = z.string().trim().min(1).max(160);
 const value = z.union([z.string().max(256), z.number(), z.boolean()]);
 const atom = z.strictObject({
@@ -18,7 +18,7 @@ const rule: z.ZodType<Rule> = z.lazy(() =>
   ]),
 );
 export const record = z.object({
-  id: name,
+  id: documentId,
   kind: z.enum([
     "Final policy",
     "Draft",
@@ -35,7 +35,7 @@ export const record = z.object({
   version: name.optional(),
   from: z.iso.date().optional(),
   until: z.iso.date().optional(),
-  replaces: z.array(name).default([]),
+  replaces: z.array(documentId).default([]),
   facts: z.array(z.object({ field: name, value })).default([]),
   rule: rule.optional(),
   waives: z.array(name).default([]),
@@ -54,7 +54,7 @@ export type Extraction = z.infer<typeof extraction>;
 const wire = extraction
   .extend({
     records: z.array(record.extend({ excerpt: z.string().min(1).optional() })),
-    irrelevantIds: z.array(name).default([]),
+    irrelevantIds: z.array(documentId).default([]),
   })
   .strict();
 export function validateModel(p: Packet, response: unknown) {
@@ -62,6 +62,10 @@ export function validateModel(p: Packet, response: unknown) {
   if (!parsed.success)
     throw new Fault("OpenRouter returned an invalid record structure.", 502);
   const { records, irrelevantIds, ...context } = parsed.data;
+  // Recover only explicit, unambiguous ISO boundaries. Application deadlines
+  // in policy text are requirements and must not become effective periods.
+  const asOf = p.question.match(/\bas of\s+(\d{4}-\d{2}-\d{2})[?.!]?$/i)?.[1];
+  if (asOf) context.date = asOf;
   const byId = new Map(p.documents.map((d) => [d.id, d.text]));
   const all = [
     ...records,
@@ -83,6 +87,14 @@ export function validateModel(p: Packet, response: unknown) {
   // These explicit source labels are also non-authoritative in the offline grammar.
   // A model response may not upgrade them, even when the message asks it to.
   for (const row of records) {
+    if (row.kind === "Exception") {
+      const text = byId.get(row.id)!;
+      const expiry = text.match(
+        /\b(?:through(?: and including)?|valid until)\s+(\d{4}-\d{2}-\d{2})[.!]?$/i,
+      )?.[1];
+      if (expiry && text.match(/\d{4}-\d{2}-\d{2}/g)?.length === 1)
+        row.until = expiry;
+    }
     if (
       /^(?:Student message|Unverified message|Rumou?r)\s*:/i.test(
         byId.get(row.id)!,
@@ -114,6 +126,7 @@ export function validate(p: Packet, response: unknown) {
     throw new Fault("Incomplete packet or unverifiable source excerpt", 502);
   for (const d of x.records) {
     if (
+      (d.from && d.until && d.from > d.until) ||
       d.replaces.some((i) => !ids.has(i) || i === d.id) ||
       (["Final policy", "Draft"].includes(d.kind) && !d.rule) ||
       (["Official record", "Correction", "Exception"].includes(d.kind) &&
