@@ -1,3 +1,4 @@
+import { comparable, ruleKey } from "./rules";
 import type { Context } from "./authority";
 import type { Rule } from "../ai/schema";
 import { answer, Fault } from "../schemas";
@@ -17,12 +18,15 @@ function replay(c: Context, ids: string[]) {
     }
     const waived = c.waivers.filter((d) => d.waives.includes(r.field));
     if (waived.length)
-      return waived.some((d) => ids.includes(d.id)) ? true : null;
+      return waived.some((d) => !c.uncertain.has(d.id) && ids.includes(d.id))
+        ? true
+        : null;
     const rows = c.facts.filter((f) => f.field === r.field);
+    if (rows.some((f) => c.uncertain.has(f.id))) return null;
     if (new Set(rows.map((f) => f.value)).size !== 1) return null;
     const v = rows.find((f) => ids.includes(f.id))?.value,
       t = r.value;
-    if (v === undefined || typeof v !== typeof t) return null;
+    if (v === undefined || !comparable(r, v)) return null;
     switch (r.op) {
       case "=":
         return v === t;
@@ -42,14 +46,17 @@ function replay(c: Context, ids: string[]) {
         return v <= t;
     }
   }
-  if (c.undated || !c.policies.length) return null;
+  if (!c.policies.length) return null;
   let result: boolean | null = true;
   for (const scope of new Set(c.policies.map((d) => d.scope))) {
     const group = c.policies.filter((d) => d.scope === scope);
     const chosen = group.find((d) => ids.includes(d.id));
     const value =
       chosen &&
-      group.every((d) => JSON.stringify(d.rule) === JSON.stringify(chosen.rule))
+      group.every(
+        (d) =>
+          !c.uncertain.has(d.id) && ruleKey(d.rule) === ruleKey(chosen.rule),
+      )
         ? read(chosen.rule!)
         : null;
     if (value === false) return false;

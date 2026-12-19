@@ -1,3 +1,4 @@
+import { comparable, ruleKey } from "./rules";
 import type { Rule, Atom } from "../ai/schema";
 import type { Context } from "./authority";
 import { combine, prune, Proofs } from "./evidence-optimizer";
@@ -25,21 +26,24 @@ function join(parts: Result[], and: boolean): Result {
       state: "CONFLICT",
       proofs: prune(conflict.flatMap((p) => p.proofs)),
     };
-  const groups = and ? conflict : parts.filter((p) => p.state !== "UNKNOWN");
+  // A missing conjunct is sufficient, but retain any failed alternatives
+  // needed to demonstrate that the conjunct remains unresolved.
+  if (and)
+    return {
+      state: "UNKNOWN",
+      proofs: prune(
+        parts.filter((p) => p.state === "UNKNOWN").flatMap((p) => p.proofs),
+      ),
+    };
+
   return {
     state: conflict.length ? "CONFLICT" : "UNKNOWN",
-    proofs: combine(groups.map((p) => p.proofs)),
+    proofs: combine(parts.map((p) => p.proofs)),
   };
 }
 function test(a: Atom, v: Atom["value"]): State {
   const t = a.value;
-  if (typeof v !== typeof t) return "UNKNOWN";
-  if (
-    !["=", "!="].includes(a.op) &&
-    typeof t !== "number" &&
-    !(typeof t === "string" && /^\d{4}-\d\d-\d\d$/.test(t))
-  )
-    return "UNKNOWN";
+  if (!comparable(a, v)) return "UNKNOWN";
   return {
     "=": v === t,
     "!=": v !== t,
@@ -53,6 +57,22 @@ function test(a: Atom, v: Atom["value"]): State {
 }
 export function evaluate(c: Context) {
   const checks: Check[] = [];
+  // Equivalent sources after supersession cover exactly the same facts.
+  // Keep all for diagnostics, but branch only on the first identical bundle.
+  const bundles = new Set<string>(),
+    representatives = new Set<string>();
+  for (const id of new Set(c.facts.map((f) => f.id))) {
+    const key = JSON.stringify(
+      c.facts
+        .filter((f) => f.id === id)
+        .map((f) => JSON.stringify([f.field, f.value]))
+        .sort(),
+    );
+    if (!bundles.has(key)) {
+      bundles.add(key);
+      representatives.add(id);
+    }
+  }
   function walk(r: Rule, policy: string[]): Result {
     if ("all" in r || "any" in r)
       return join(
@@ -69,8 +89,21 @@ export function evaluate(c: Context) {
     }
     const rows = c.facts.filter((f) => f.field === r.field);
     const waivers = c.waivers.filter((d) => d.waives.includes(r.field));
-    const clash = rows.flatMap((f, i) =>
-      rows
+    const pending = [...rows, ...waivers].filter((d) => c.uncertain.has(d.id));
+    if (pending.length && !waivers.some((d) => !c.uncertain.has(d.id))) {
+      const ids = pending.map((d) => d.id);
+      checks.push({
+        label: r.field + " effective date needed",
+        state: "UNKNOWN",
+        actual: "Missing date",
+        policy,
+        ids,
+      });
+      return { state: "UNKNOWN", proofs: ids.map((id) => [id]) };
+    }
+    const unique = rows.filter((f) => representatives.has(f.id));
+    const clash = unique.flatMap((f, i) =>
+      unique
         .slice(i + 1)
         .filter((g) => f.value !== g.value)
         .map((g) => [f.id, g.id]),
@@ -83,7 +116,7 @@ export function evaluate(c: Context) {
           ? test(r, rows[0].value)
           : "UNKNOWN";
     const ids = waivers.length
-      ? waivers.map((d) => d.id)
+      ? waivers.filter((d) => !c.uncertain.has(d.id)).map((d) => d.id)
       : rows.map((d) => d.id);
     checks.push({
       label:
@@ -109,7 +142,9 @@ export function evaluate(c: Context) {
         state === "CONFLICT"
           ? prune(clash)
           : ids.length
-            ? ids.map((id) => [id])
+            ? ids
+                .filter((id) => waivers.length || representatives.has(id))
+                .map((id) => [id])
             : [[]],
     };
   }
@@ -117,10 +152,23 @@ export function evaluate(c: Context) {
   for (const scope of new Set(c.policies.map((d) => d.scope))) {
     const docs = c.policies.filter((d) => d.scope === scope);
     const ids = docs.map((d) => d.id);
+    const dated = ids.filter((id) => c.uncertain.has(id));
+    if (dated.length) {
+      checks.push({
+        label: "Policy effective date needed",
+        state: "UNKNOWN",
+        actual: "Missing date",
+        policy: ids,
+        ids: dated,
+      });
+      groups.push({ state: "UNKNOWN", proofs: dated.map((id) => [id]) });
+      continue;
+    }
+    const keys = new Map(docs.map((d) => [d.id, ruleKey(d.rule)]));
     const conflicts = docs.flatMap((d, i) =>
       docs
         .slice(i + 1)
-        .filter((t) => JSON.stringify(t.rule) !== JSON.stringify(d.rule))
+        .filter((t) => keys.get(t.id) !== keys.get(d.id))
         .map((t) => [d.id, t.id]),
     );
     if (conflicts.length) {
@@ -137,14 +185,12 @@ export function evaluate(c: Context) {
       groups.push({ ...a, proofs: combine([ids.map((id) => [id]), a.proofs]) });
     }
   }
-  if (!groups.length || c.undated) {
-    const options = c.undated
-      ? c.records.filter((d) => (d.from || d.until) && !c.excluded.has(d.id))
-      : c.drafts.length
-        ? c.drafts
-        : c.records.filter((d) => c.facts.some((f) => f.id === d.id));
+  if (!groups.length) {
+    const options = c.drafts.length
+      ? c.drafts
+      : c.records.filter((d) => c.facts.some((f) => f.id === d.id));
     checks.push({
-      label: c.undated ? "Effective date needed" : "Final policy missing",
+      label: "Final policy missing",
       policy: [],
       state: "UNKNOWN",
       ids: options.map((d) => d.id),
@@ -157,9 +203,5 @@ export function evaluate(c: Context) {
     };
   }
   const result = join(groups, true);
-  if (result.state === "UNKNOWN")
-    result.proofs = prune(
-      groups.filter((g) => g.state === "UNKNOWN").flatMap((g) => g.proofs),
-    );
   return { ...result, checks };
 }

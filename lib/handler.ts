@@ -2,7 +2,13 @@ import { mapped, packet, Fault } from "./schemas";
 import { analyze } from "./engine";
 export async function handle(request: Request, detail = false) {
   try {
-    if (!request.headers.get("content-type")?.includes("application/json"))
+    if (
+      request.headers
+        .get("content-type")
+        ?.split(";")[0]
+        .trim()
+        .toLowerCase() !== "application/json"
+    )
       throw new Fault("Send application/json", 415);
     const reader = request.body?.getReader();
     if (!reader) throw new Fault("Missing JSON", 400);

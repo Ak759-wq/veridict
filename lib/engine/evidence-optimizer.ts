@@ -1,8 +1,10 @@
 import { Fault } from "../schemas";
 export type Proofs = string[][];
+const natural = new Intl.Collator("en", { numeric: true });
+export const compareId = (a: string, b: string) =>
+  natural.compare(a, b) || (a < b ? -1 : a > b ? 1 : 0);
 export const cmp = (a: string[], b: string[]) =>
-  a.length - b.length ||
-  JSON.stringify(a).localeCompare(JSON.stringify(b), "en", { numeric: true });
+  a.length - b.length || compareId(JSON.stringify(a), JSON.stringify(b));
 export function prune(sets: Proofs) {
   const minimal: Proofs = [];
   for (const s of sets.sort(cmp)) {
@@ -19,9 +21,7 @@ export function combine(groups: Proofs[]) {
     const merged: Proofs = [];
     for (const a of result)
       for (const b of candidates) {
-        const set = [...new Set([...a, ...b])].sort((a, b) =>
-          a.localeCompare(b, "en", { numeric: true }),
-        );
+        const set = [...new Set([...a, ...b])].sort(compareId);
         if (set.length <= 5) merged.push(set);
       }
     result = prune(merged);

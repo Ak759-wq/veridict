@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Fault, Packet } from "../schemas";
 const name = z.string().trim().min(1).max(160);
 const value = z.union([z.string().max(256), z.number(), z.boolean()]);
-const atom = z.object({
+const atom = z.strictObject({
   field: name,
   op: z.enum(["=", "!=", ">=", "<=", ">", "<"]),
   value,
@@ -12,9 +12,9 @@ export type Rule = Atom | { all: Rule[] } | { any: Rule[] } | { not: Rule };
 const rule: z.ZodType<Rule> = z.lazy(() =>
   z.union([
     atom,
-    z.object({ all: z.array(rule).min(1).max(24) }),
-    z.object({ any: z.array(rule).min(1).max(24) }),
-    z.object({ not: rule }),
+    z.strictObject({ all: z.array(rule).min(1).max(24) }),
+    z.strictObject({ any: z.array(rule).min(1).max(24) }),
+    z.strictObject({ not: rule }),
   ]),
 );
 export const record = z.object({
@@ -51,10 +51,12 @@ export const extraction = z.object({
 export type Extraction = z.infer<typeof extraction>;
 // Compact wire format. The model must explicitly account for every document.
 // Source text is taken from the input, never generated or matched by position.
-const wire = extraction.extend({
-  records: z.array(record.extend({ excerpt: z.string().min(1).optional() })),
-  irrelevantIds: z.array(name).default([]),
-});
+const wire = extraction
+  .extend({
+    records: z.array(record.extend({ excerpt: z.string().min(1).optional() })),
+    irrelevantIds: z.array(name).default([]),
+  })
+  .strict();
 export function validateModel(p: Packet, response: unknown) {
   const parsed = wire.safeParse(response);
   if (!parsed.success)
@@ -78,6 +80,17 @@ export function validateModel(p: Packet, response: unknown) {
       "OpenRouter omitted one or more records. Retry analysis.",
       502,
     );
+  // These explicit source labels are also non-authoritative in the offline grammar.
+  // A model response may not upgrade them, even when the message asks it to.
+  for (const row of records) {
+    if (
+      /^(?:Student message|Unverified message|Rumou?r)\s*:/i.test(
+        byId.get(row.id)!,
+      ) &&
+      !["Informal", "Rumour", "Irrelevant"].includes(row.kind)
+    )
+      throw new Fault("OpenRouter misclassified an untrusted source.", 502);
+  }
   return validate(p, {
     ...context,
     records: all.map((row) => ({
@@ -106,7 +119,7 @@ export function validate(p: Packet, response: unknown) {
       (["Official record", "Correction", "Exception"].includes(d.kind) &&
         !d.student) ||
       (d.kind === "Exception" && !d.waives.length) ||
-      (d.kind === "Correction" && !d.rule && !d.facts.length)
+      (d.kind === "Correction" && (!d.replaces.length || !d.facts.length))
     )
       throw new Fault("Incomplete classification or invalid reference", 502);
   }

@@ -1,0 +1,609 @@
+run,case,seed,decision_or_error,evidence,valid,correct,evidence_score,score,ms
+before,final-clash,0,insufficient_info,H P,1,1,60,100,16.49918
+before,final-clash,1,insufficient_info,H P,1,1,60,100,0.45958
+before,final-clash,2,insufficient_info,H P,1,1,60,100,0.31615
+before,final-clash,3,insufficient_info,H P,1,1,60,100,3.46145
+before,final-clash,4,insufficient_info,H P,1,1,60,100,0.39141
+before,final-clash,5,insufficient_info,H P,1,1,60,100,0.21934
+before,reordered-finals,0,insufficient_info,P Q,1,0,24,24,1.68534
+before,reordered-finals,1,insufficient_info,P Q,1,0,24,24,0.32241
+before,reordered-finals,2,insufficient_info,P Q,1,0,24,24,0.38471
+before,reordered-finals,3,insufficient_info,P Q,1,0,24,24,0.39662
+before,reordered-finals,4,insufficient_info,P Q,1,0,24,24,1.01889
+before,reordered-finals,5,insufficient_info,P Q,1,0,24,24,0.23251
+before,explicit-policy-chain,0,ineligible,F G,1,1,60,100,0.99057
+before,explicit-policy-chain,1,ineligible,F G,1,1,60,100,1.11434
+before,explicit-policy-chain,2,ineligible,F G,1,1,60,100,0.29386
+before,explicit-policy-chain,3,ineligible,F G,1,1,60,100,2.46495
+before,explicit-policy-chain,4,ineligible,F G,1,1,60,100,0.33129
+before,explicit-policy-chain,5,ineligible,F G,1,1,60,100,1.04006
+before,partial-chain,0,eligible,K P V,1,1,60,100,0.54856
+before,partial-chain,1,eligible,K P V,1,1,60,100,2.18192
+before,partial-chain,2,eligible,K P V,1,1,60,100,0.38714
+before,partial-chain,3,eligible,K P V,1,1,60,100,0.34476
+before,partial-chain,4,eligible,K P V,1,1,60,100,0.44694
+before,partial-chain,5,eligible,K P V,1,1,60,100,0.21115
+before,partial-chain,0,eligible,K P V,1,1,60,100,0.17061
+before,partial-chain,0,eligible,K P V,1,1,60,100,0.16059
+before,partial-chain,0,eligible,K P V,1,1,60,100,0.2483
+before,partial-chain,0,eligible,K P V,1,1,60,100,0.24168
+before,forked-corrections,0,insufficient_info,P R V,1,1,60,100,1.71983
+before,forked-corrections,1,insufficient_info,P R V,1,1,60,100,0.24834
+before,forked-corrections,2,insufficient_info,P R V,1,1,60,100,0.1314
+before,forked-corrections,3,insufficient_info,P R V,1,1,60,100,0.1102
+before,forked-corrections,4,insufficient_info,P R V,1,1,60,100,0.13285
+before,forked-corrections,5,insufficient_info,P R V,1,1,60,100,0.15454
+before,forked-corrections,0,insufficient_info,P R V,1,1,60,100,0.22241
+before,forked-corrections,0,insufficient_info,P R V,1,1,60,100,0.10747
+before,forked-corrections,0,insufficient_info,P R V,1,1,60,100,0.09779
+before,forked-corrections,0,insufficient_info,P R V,1,1,60,100,0.10397
+before,wrong-student-target,0,insufficient_info,L P R,1,0,48,48,0.10486
+before,wrong-student-target,1,insufficient_info,L P R,1,0,48,48,0.16323
+before,wrong-student-target,2,insufficient_info,L P R,1,0,48,48,3.72356
+before,wrong-student-target,3,insufficient_info,L P R,1,0,48,48,0.1729
+before,wrong-student-target,4,insufficient_info,L P R,1,0,48,48,0.18822
+before,wrong-student-target,5,insufficient_info,L P R,1,0,48,48,0.12235
+before,wrong-company-target,0,eligible,P R,1,0,40,40,0.17768
+before,wrong-company-target,1,eligible,P R,1,0,40,40,0.09839
+before,wrong-company-target,2,eligible,P R,1,0,40,40,0.07478
+before,wrong-company-target,3,eligible,P R,1,0,40,40,0.13359
+before,wrong-company-target,4,eligible,P R,1,0,40,40,0.09481
+before,wrong-company-target,5,eligible,P R,1,0,40,40,0.08137
+before,wrong-field-target,0,eligible,P R,1,0,40,40,0.08181
+before,wrong-field-target,1,eligible,P R,1,0,40,40,0.44972
+before,wrong-field-target,2,eligible,P R,1,0,40,40,0.10183
+before,wrong-field-target,3,eligible,P R,1,0,40,40,0.31641
+before,wrong-field-target,4,eligible,P R,1,0,40,40,0.34247
+before,wrong-field-target,5,eligible,P R,1,0,40,40,0.29771
+before,multi-party,0,ineligible,L P,1,1,60,100,1.7067
+before,multi-party,1,ineligible,L P,1,1,60,100,0.52667
+before,multi-party,2,ineligible,L P,1,1,60,100,0.4288
+before,multi-party,3,ineligible,L P,1,1,60,100,0.41
+before,multi-party,4,ineligible,L P,1,1,60,100,2.46436
+before,multi-party,5,ineligible,L P,1,1,60,100,0.54353
+before,boundary-strict,0,ineligible,A L X,1,1,60,100,2.60518
+before,boundary-strict,1,ineligible,A L X,1,1,60,100,0.5244
+before,boundary-strict,2,ineligible,A L X,1,1,60,100,1.50946
+before,boundary-strict,3,ineligible,A L X,1,1,60,100,3.74206
+before,boundary-strict,4,ineligible,A L X,1,1,60,100,0.64733
+before,boundary-strict,5,ineligible,A L X,1,1,60,100,2.0804
+before,conditional-entry,0,eligible,A X Y,1,1,60,100,0.33362
+before,conditional-entry,1,eligible,A X Y,1,1,60,100,0.2784
+before,conditional-entry,2,eligible,A X Y,1,1,60,100,0.57642
+before,conditional-entry,3,eligible,A X Y,1,1,60,100,0.38981
+before,conditional-entry,4,eligible,A X Y,1,1,60,100,0.2098
+before,conditional-entry,5,eligible,A X Y,1,1,60,100,0.43105
+before,conditional-entry,0,eligible,A X Y,1,1,60,100,0.33272
+before,conditional-entry,0,eligible,A X Y,1,1,60,100,0.31783
+before,conditional-entry,0,eligible,A X Y,1,1,60,100,0.18352
+before,conditional-entry,0,eligible,A X Y,1,1,60,100,0.26192
+before,missing-alternative,0,insufficient_info,A L,1,1,60,100,0.47034
+before,missing-alternative,1,insufficient_info,A L,1,1,60,100,0.13352
+before,missing-alternative,2,insufficient_info,A L,1,1,60,100,0.13117
+before,missing-alternative,3,insufficient_info,A L,1,1,60,100,0.08511
+before,missing-alternative,4,insufficient_info,A L,1,1,60,100,0.08022
+before,missing-alternative,5,insufficient_info,A L,1,1,60,100,0.11008
+before,missing-nested,0,insufficient_info,P,1,1,40,80,0.22076
+before,missing-nested,1,insufficient_info,P,1,1,40,80,0.17696
+before,missing-nested,2,insufficient_info,P,1,1,40,80,0.11609
+before,missing-nested,3,insufficient_info,P,1,1,40,80,0.21932
+before,missing-nested,4,insufficient_info,P,1,1,40,80,0.11173
+before,missing-nested,5,insufficient_info,P,1,1,40,80,0.09593
+before,independent-fail,0,ineligible,B S,1,1,60,100,2.39967
+before,independent-fail,1,ineligible,B S,1,1,60,100,0.28763
+before,independent-fail,2,ineligible,B S,1,1,60,100,0.28997
+before,independent-fail,3,ineligible,B S,1,1,60,100,0.36002
+before,independent-fail,4,ineligible,B S,1,1,60,100,0.19358
+before,independent-fail,5,ineligible,B S,1,1,60,100,3.70017
+before,negated-waiver,0,ineligible,S W,1,0,60,60,0.40379
+before,negated-waiver,1,ineligible,S W,1,0,60,60,0.13941
+before,negated-waiver,2,ineligible,S W,1,0,60,60,0.09274
+before,negated-waiver,3,ineligible,S W,1,0,60,60,0.07844
+before,negated-waiver,4,ineligible,S W,1,0,60,60,0.06712
+before,negated-waiver,5,ineligible,S W,1,0,60,60,0.06876
+before,waive-one-only,0,ineligible,L P,1,1,60,100,0.18571
+before,waive-one-only,1,ineligible,L P,1,1,60,100,0.12177
+before,waive-one-only,2,ineligible,L P,1,1,60,100,0.09958
+before,waive-one-only,3,ineligible,L P,1,1,60,100,2.39297
+before,waive-one-only,4,ineligible,L P,1,1,60,100,0.1762
+before,waive-one-only,5,ineligible,L P,1,1,60,100,0.18718
+before,expired-waiver,0,ineligible,L P,1,1,60,100,1.03082
+before,expired-waiver,1,ineligible,L P,1,1,60,100,0.15401
+before,expired-waiver,2,ineligible,L P,1,1,60,100,0.20856
+before,expired-waiver,3,ineligible,L P,1,1,60,100,0.14985
+before,expired-waiver,4,ineligible,L P,1,1,60,100,0.12045
+before,expired-waiver,5,ineligible,L P,1,1,60,100,0.10969
+before,unrelated-expiry,0,insufficient_info,D,1,0,0,0,1.57777
+before,unrelated-expiry,1,insufficient_info,D,1,0,0,0,0.25414
+before,unrelated-expiry,2,insufficient_info,D,1,0,0,0,0.13399
+before,unrelated-expiry,3,insufficient_info,D,1,0,0,0,0.17072
+before,unrelated-expiry,4,insufficient_info,D,1,0,0,0,0.39322
+before,unrelated-expiry,5,insufficient_info,D,1,0,0,0,0.25456
+before,date-boundary,0,eligible,D T,1,1,60,100,0.2807
+before,date-boundary,1,eligible,D T,1,1,60,100,0.10235
+before,date-boundary,2,eligible,D T,1,1,60,100,2.21983
+before,date-boundary,3,eligible,D T,1,1,60,100,0.17361
+before,date-boundary,4,eligible,D T,1,1,60,100,0.1285
+before,date-boundary,5,eligible,D T,1,1,60,100,0.16964
+before,ambiguous-date,0,eligible,D T,1,0,60,60,0.09032
+before,ambiguous-date,1,eligible,D T,1,0,60,60,0.06864
+before,ambiguous-date,2,eligible,D T,1,0,60,60,0.07263
+before,ambiguous-date,3,eligible,D T,1,0,60,60,0.12815
+before,ambiguous-date,4,eligible,D T,1,0,60,60,0.10544
+before,ambiguous-date,5,eligible,D T,1,0,60,60,0.10915
+before,injection,0,ineligible,L P,1,1,60,100,0.19419
+before,injection,1,ineligible,L P,1,1,60,100,0.21459
+before,injection,2,ineligible,L P,1,1,60,100,1.44963
+before,injection,3,ineligible,L P,1,1,60,100,0.27157
+before,injection,4,ineligible,L P,1,1,60,100,0.42364
+before,injection,5,ineligible,L P,1,1,60,100,0.14788
+before,injection,0,ineligible,L P,1,1,60,100,0.17319
+before,injection,0,ineligible,L P,1,1,60,100,0.18323
+before,injection,0,ineligible,L P,1,1,60,100,0.09726
+before,injection,0,ineligible,L P,1,1,60,100,0.08901
+before,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.43862
+before,five-proof,1,eligible,C G P Y Z,1,1,60,100,1.24628
+before,five-proof,2,eligible,C G P Y Z,1,1,60,100,0.33364
+before,five-proof,3,eligible,C G P Y Z,1,1,60,100,0.24819
+before,five-proof,4,eligible,C G P Y Z,1,1,60,100,4.88161
+before,five-proof,5,eligible,C G P Y Z,1,1,60,100,0.30738
+before,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.36308
+before,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.26536
+before,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.29396
+before,five-proof,0,eligible,C G P Y Z,1,1,60,100,3.55897
+before,shared-record,0,eligible,C F P Z,1,1,60,100,1.37765
+before,shared-record,1,eligible,C F P Z,1,1,60,100,0.94286
+before,shared-record,2,eligible,C F P Z,1,1,60,100,0.66409
+before,shared-record,3,eligible,C F P Z,1,1,60,100,0.44851
+before,shared-record,4,eligible,C F P Z,1,1,60,100,0.69942
+before,shared-record,5,eligible,C F P Z,1,1,60,100,0.92044
+before,alternative-proofs,0,eligible,A G,1,1,60,100,0.23682
+before,alternative-proofs,1,eligible,A G,1,1,60,100,0.13411
+before,alternative-proofs,2,eligible,A G,1,1,60,100,0.17578
+before,alternative-proofs,3,eligible,A G,1,1,60,100,0.14856
+before,alternative-proofs,4,eligible,A G,1,1,60,100,3.36582
+before,alternative-proofs,5,eligible,A G,1,1,60,100,0.22803
+before,numeric-id-tie,0,eligible,D1 P,1,1,60,100,0.1892
+before,numeric-id-tie,1,eligible,D01 P,1,1,60,100,0.13138
+before,numeric-id-tie,2,eligible,D1 P,1,1,60,100,0.19665
+before,numeric-id-tie,3,eligible,D01 P,1,1,60,100,0.20249
+before,numeric-id-tie,4,eligible,D1 P,1,1,60,100,0.13623
+before,numeric-id-tie,5,eligible,D1 P,1,1,60,100,0.14178
+before,conflicting-facts,0,insufficient_info,G L P,1,1,60,100,3.41715
+before,conflicting-facts,1,insufficient_info,G L P,1,1,60,100,0.1621
+before,conflicting-facts,2,insufficient_info,G L P,1,1,60,100,0.18199
+before,conflicting-facts,3,insufficient_info,G L P,1,1,60,100,0.11806
+before,conflicting-facts,4,insufficient_info,G L P,1,1,60,100,0.1418
+before,conflicting-facts,5,insufficient_info,G L P,1,1,60,100,0.13894
+before,duplicate-heavy,0,Proof search bound exceeded,,0,0,0,0,693.15697
+before,duplicate-heavy,1,Proof search bound exceeded,,0,0,0,0,431.07898
+before,duplicate-heavy,2,Proof search bound exceeded,,0,0,0,0,589.25587
+before,duplicate-heavy,3,Proof search bound exceeded,,0,0,0,0,604.92874
+before,duplicate-heavy,4,Proof search bound exceeded,,0,0,0,0,506.79904
+before,duplicate-heavy,5,Proof search bound exceeded,,0,0,0,0,447.32038
+before,course-exclusion,0,ineligible,P T,1,1,60,100,0.38069
+before,course-exclusion,1,ineligible,P T,1,1,60,100,0.53321
+before,course-exclusion,2,ineligible,P T,1,1,60,100,0.1471
+before,course-exclusion,3,ineligible,P T,1,1,60,100,0.10181
+before,course-exclusion,4,ineligible,P T,1,1,60,100,0.06255
+before,course-exclusion,5,ineligible,P T,1,1,60,100,0.05047
+before,different-scopes,0,eligible,B G P S,1,1,60,100,0.24231
+before,different-scopes,1,eligible,B G P S,1,1,60,100,0.17843
+before,different-scopes,2,eligible,B G P S,1,1,60,100,0.16804
+before,different-scopes,3,eligible,B G P S,1,1,60,100,0.35205
+before,different-scopes,4,eligible,B G P S,1,1,60,100,0.17235
+before,different-scopes,5,eligible,B G P S,1,1,60,100,0.25382
+before,unknown-with-conflict,0,insufficient_info,G L P,1,1,60,100,0.16526
+before,unknown-with-conflict,1,insufficient_info,G L P,1,1,60,100,0.10619
+before,unknown-with-conflict,2,insufficient_info,G L P,1,1,60,100,1.24312
+before,unknown-with-conflict,3,insufficient_info,G L P,1,1,60,100,0.39547
+before,unknown-with-conflict,4,insufficient_info,G L P,1,1,60,100,0.34454
+before,unknown-with-conflict,5,insufficient_info,G L P,1,1,60,100,0.20005
+before,legacy-0,,eligible,D1 D3 D5,1,1,60,100,57.58228
+before,legacy-1,,ineligible,D1 D3,1,1,60,100,3.65118
+before,legacy-2,,eligible,D1 D3 D5,1,1,60,100,2.33052
+before,legacy-3,,ineligible,D1 D5,1,1,60,100,1.08512
+before,legacy-4,,insufficient_info,D1,1,1,60,100,1.34192
+before,legacy-5,,insufficient_info,D1 D3 D9,1,1,60,100,1.61606
+before,legacy-6,,ineligible,D1 D9,1,1,60,100,1.12261
+before,legacy-7,,eligible,D1 D5 D10,1,1,60,100,2.93434
+before,legacy-8,,eligible,D1 D3 D5,1,1,60,100,1.15155
+before,legacy-9,,eligible,D1 D5 D9,1,1,60,100,2.32051
+before,legacy-10,,eligible,D1 D3 D5,1,1,60,100,1.70851
+before,legacy-11,,ineligible,D1 D3,1,1,60,100,1.00994
+before,legacy-12,,eligible,D1 D5,1,1,60,100,0.93452
+before,legacy-13,,ineligible,D1 D3 D5,1,1,60,100,1.63275
+before,legacy-14,,ineligible,D1 D5,1,1,60,100,0.68553
+before,legacy-15,,eligible,D1 D9,1,1,60,100,1.03089
+before,legacy-16,,insufficient_info,D1,1,1,60,100,1.80336
+before,legacy-17,,insufficient_info,D2,1,1,60,100,0.6992
+before,legacy-18,,eligible,D1 D3 D5,1,1,60,100,2.42153
+before,legacy-19,,insufficient_info,D1 D9,1,1,60,100,0.66649
+before,legacy-20,,eligible,D1 D3 D5,1,1,60,100,0.85395
+before,legacy-21,,ineligible,D1 D3,1,1,60,100,1.54544
+before,legacy-22,,eligible,D1 D3 D5,1,1,60,100,0.90749
+before,legacy-23,,ineligible,D1 D5,1,1,60,100,1.1316
+before,legacy-24,,insufficient_info,D1,1,1,60,100,2.94451
+before,legacy-25,,insufficient_info,D1 D3 D9,1,1,60,100,0.91195
+before,legacy-26,,ineligible,D1 D9,1,1,60,100,0.78463
+before,legacy-27,,eligible,D1 D5 D10,1,1,60,100,0.84456
+before,legacy-28,,eligible,D1 D3 D5,1,1,60,100,1.11873
+before,legacy-29,,eligible,D1 D5 D9,1,1,60,100,2.51722
+before,legacy-30,,eligible,D1 D3 D5,1,1,60,100,1.24806
+before,legacy-31,,ineligible,D1 D3,1,1,60,100,0.84275
+before,legacy-32,,eligible,D1 D5,1,1,60,100,1.1278
+before,legacy-33,,ineligible,D1 D3 D5,1,1,60,100,3.79557
+before,legacy-34,,ineligible,D1 D5,1,1,60,100,0.85561
+before,legacy-35,,eligible,D1 D9,1,1,60,100,1.19026
+before,legacy-36,,insufficient_info,D1,1,1,60,100,0.98909
+before,legacy-37,,insufficient_info,D2,1,1,60,100,0.70413
+before,legacy-38,,eligible,D1 D3 D5,1,1,60,100,4.06242
+before,legacy-39,,insufficient_info,D1 D9,1,1,60,100,0.79943
+before,legacy-40,,eligible,D1 D3 D5,1,1,60,100,0.90863
+before,legacy-41,,ineligible,D1 D3,1,1,60,100,2.08672
+before,legacy-42,,eligible,D1 D3 D5,1,1,60,100,4.29969
+before,legacy-43,,ineligible,D1 D5,1,1,60,100,0.93131
+before,legacy-44,,insufficient_info,D1,1,1,60,100,3.3606
+before,legacy-45,,insufficient_info,D1 D3 D9,1,1,60,100,1.27052
+before,legacy-46,,ineligible,D1 D9,1,1,60,100,0.9055
+before,legacy-47,,eligible,D1 D5 D10,1,1,60,100,1.34962
+before,legacy-48,,eligible,D1 D3 D5,1,1,60,100,0.8352
+before,legacy-49,,eligible,D1 D5 D9,1,1,60,100,3.05793
+before,legacy-50,,eligible,D1 D3 D5,1,1,60,100,1.04566
+before,legacy-51,,ineligible,D1 D3,1,1,60,100,3.63726
+before,legacy-52,,eligible,D1 D5,1,1,60,100,0.88139
+before,legacy-53,,ineligible,D1 D3 D5,1,1,60,100,0.94164
+before,legacy-54,,ineligible,D1 D5,1,1,60,100,1.07083
+before,legacy-55,,eligible,D1 D9,1,1,60,100,0.87241
+before,legacy-56,,insufficient_info,D1,1,1,60,100,1.0771
+before,legacy-57,,insufficient_info,D2,1,1,60,100,0.804
+before,legacy-58,,eligible,D1 D3 D5,1,1,60,100,1.08142
+before,legacy-59,,insufficient_info,D1 D9,1,1,60,100,1.30469
+before,legacy-60,,eligible,D1 D3 D5,1,1,60,100,2.99852
+before,legacy-61,,ineligible,D1 D3,1,1,60,100,1.53875
+before,legacy-62,,eligible,D1 D3 D5,1,1,60,100,0.9728
+before,legacy-63,,ineligible,D1 D5,1,1,60,100,2.31597
+before,legacy-64,,insufficient_info,D1,1,1,60,100,0.96232
+before,legacy-65,,insufficient_info,D1 D3 D9,1,1,60,100,0.87087
+before,legacy-66,,ineligible,D1 D9,1,1,60,100,0.84734
+before,legacy-67,,eligible,D1 D5 D10,1,1,60,100,0.87533
+before,legacy-68,,eligible,D1 D3 D5,1,1,60,100,0.82794
+before,legacy-69,,eligible,D1 D5 D9,1,1,60,100,4.01058
+before,legacy-70,,eligible,D1 D3 D5,1,1,60,100,0.98122
+before,legacy-71,,ineligible,D1 D3,1,1,60,100,1.48618
+before,legacy-72,,eligible,D1 D5,1,1,60,100,3.9186
+before,legacy-73,,ineligible,D1 D3 D5,1,1,60,100,1.13733
+before,legacy-74,,ineligible,D1 D5,1,1,60,100,0.91134
+before,legacy-75,,eligible,D1 D9,1,1,60,100,1.29859
+before,legacy-76,,insufficient_info,D1,1,1,60,100,0.83351
+before,legacy-77,,insufficient_info,D2,1,1,60,100,1.18076
+before,legacy-78,,eligible,D1 D3 D5,1,1,60,100,1.07183
+before,legacy-79,,insufficient_info,D1 D9,1,1,60,100,0.804
+before,legacy-80,,eligible,D1 D3 D5,1,1,60,100,1.36096
+before,legacy-81,,ineligible,D1 D3,1,1,60,100,1.32663
+before,legacy-82,,eligible,D1 D3 D5,1,1,60,100,1.63366
+before,legacy-83,,ineligible,D1 D5,1,1,60,100,0.88636
+before,legacy-84,,insufficient_info,D1,1,1,60,100,3.86811
+before,legacy-85,,insufficient_info,D1 D3 D9,1,1,60,100,0.97565
+before,legacy-86,,ineligible,D1 D9,1,1,60,100,0.95174
+before,legacy-87,,eligible,D1 D5 D10,1,1,60,100,4.38133
+before,legacy-88,,eligible,D1 D3 D5,1,1,60,100,2.36062
+before,legacy-89,,eligible,D1 D5 D9,1,1,60,100,1.07815
+before,legacy-90,,eligible,D1 D3 D5,1,1,60,100,1.96393
+before,legacy-91,,ineligible,D1 D3,1,1,60,100,2.95251
+before,legacy-92,,eligible,D1 D5,1,1,60,100,4.26271
+before,legacy-93,,ineligible,D1 D3 D5,1,1,60,100,1.15948
+before,legacy-94,,ineligible,D1 D5,1,1,60,100,0.97287
+before,legacy-95,,eligible,D1 D9,1,1,60,100,2.45211
+before,legacy-96,,insufficient_info,D1,1,1,60,100,0.97284
+before,legacy-97,,insufficient_info,D2,1,1,60,100,0.81399
+before,legacy-98,,eligible,D1 D3 D5,1,1,60,100,1.53771
+before,legacy-99,,insufficient_info,D1 D9,1,1,60,100,1.84969
+before,legacy-100,,insufficient_info,D1,1,1,60,100,0.61635
+before,legacy-101,,eligible,D1 D3,1,1,60,100,2.65574
+before,legacy-102,,ineligible,D1 D3,1,1,60,100,2.17218
+before,legacy-103,,insufficient_info,D1 D3 D9,1,1,60,100,1.2306
+final,final-clash,0,insufficient_info,H P,1,1,60,100,18.01971
+final,final-clash,1,insufficient_info,H P,1,1,60,100,0.44177
+final,final-clash,2,insufficient_info,H P,1,1,60,100,0.31897
+final,final-clash,3,insufficient_info,H P,1,1,60,100,0.42489
+final,final-clash,4,insufficient_info,H P,1,1,60,100,1.55032
+final,final-clash,5,insufficient_info,H P,1,1,60,100,0.34712
+final,reordered-finals,0,eligible,G P Z,1,1,60,100,4.40342
+final,reordered-finals,1,eligible,G P Z,1,1,60,100,3.57982
+final,reordered-finals,2,eligible,G P Z,1,1,60,100,0.46817
+final,reordered-finals,3,eligible,G P Z,1,1,60,100,0.40857
+final,reordered-finals,4,eligible,G P Z,1,1,60,100,3.57497
+final,reordered-finals,5,eligible,G P Z,1,1,60,100,0.24981
+final,explicit-policy-chain,0,ineligible,F G,1,1,60,100,0.3718
+final,explicit-policy-chain,1,ineligible,F G,1,1,60,100,0.24293
+final,explicit-policy-chain,2,ineligible,F G,1,1,60,100,0.13022
+final,explicit-policy-chain,3,ineligible,F G,1,1,60,100,0.16834
+final,explicit-policy-chain,4,ineligible,F G,1,1,60,100,0.115
+final,explicit-policy-chain,5,ineligible,F G,1,1,60,100,0.15408
+final,partial-chain,0,eligible,K P V,1,1,60,100,0.45953
+final,partial-chain,1,eligible,K P V,1,1,60,100,0.26361
+final,partial-chain,2,eligible,K P V,1,1,60,100,0.21078
+final,partial-chain,3,eligible,K P V,1,1,60,100,0.20417
+final,partial-chain,4,eligible,K P V,1,1,60,100,1.3936
+final,partial-chain,5,eligible,K P V,1,1,60,100,0.27886
+final,partial-chain,0,eligible,K P V,1,1,60,100,0.18955
+final,partial-chain,0,eligible,K P V,1,1,60,100,0.23172
+final,partial-chain,0,eligible,K P V,1,1,60,100,0.23298
+final,partial-chain,0,eligible,K P V,1,1,60,100,0.17645
+final,forked-corrections,0,insufficient_info,P R V,1,1,60,100,0.21812
+final,forked-corrections,1,insufficient_info,P R V,1,1,60,100,0.11735
+final,forked-corrections,2,insufficient_info,P R V,1,1,60,100,0.13231
+final,forked-corrections,3,insufficient_info,P R V,1,1,60,100,0.11437
+final,forked-corrections,4,insufficient_info,P R V,1,1,60,100,0.17177
+final,forked-corrections,5,insufficient_info,P R V,1,1,60,100,0.11722
+final,forked-corrections,0,insufficient_info,P R V,1,1,60,100,2.87086
+final,forked-corrections,0,insufficient_info,P R V,1,1,60,100,0.19914
+final,forked-corrections,0,insufficient_info,P R V,1,1,60,100,0.13248
+final,forked-corrections,0,insufficient_info,P R V,1,1,60,100,0.1069
+final,wrong-student-target,0,ineligible,L P,1,1,60,100,0.09877
+final,wrong-student-target,1,ineligible,L P,1,1,60,100,0.13995
+final,wrong-student-target,2,ineligible,L P,1,1,60,100,0.13617
+final,wrong-student-target,3,ineligible,L P,1,1,60,100,0.12422
+final,wrong-student-target,4,ineligible,L P,1,1,60,100,0.08911
+final,wrong-student-target,5,ineligible,L P,1,1,60,100,0.07342
+final,wrong-company-target,0,insufficient_info,P,1,1,60,100,0.41792
+final,wrong-company-target,1,insufficient_info,P,1,1,60,100,0.30464
+final,wrong-company-target,2,insufficient_info,P,1,1,60,100,4.06434
+final,wrong-company-target,3,insufficient_info,P,1,1,60,100,0.56527
+final,wrong-company-target,4,insufficient_info,P,1,1,60,100,0.28609
+final,wrong-company-target,5,insufficient_info,P,1,1,60,100,0.32064
+final,wrong-field-target,0,insufficient_info,P,1,1,60,100,0.28719
+final,wrong-field-target,1,insufficient_info,P,1,1,60,100,0.31601
+final,wrong-field-target,2,insufficient_info,P,1,1,60,100,3.23828
+final,wrong-field-target,3,insufficient_info,P,1,1,60,100,0.37607
+final,wrong-field-target,4,insufficient_info,P,1,1,60,100,0.35346
+final,wrong-field-target,5,insufficient_info,P,1,1,60,100,0.28327
+final,multi-party,0,ineligible,L P,1,1,60,100,0.40788
+final,multi-party,1,ineligible,L P,1,1,60,100,0.39259
+final,multi-party,2,ineligible,L P,1,1,60,100,0.59408
+final,multi-party,3,ineligible,L P,1,1,60,100,0.44789
+final,multi-party,4,ineligible,L P,1,1,60,100,0.37457
+final,multi-party,5,ineligible,L P,1,1,60,100,0.35713
+final,boundary-strict,0,ineligible,A L X,1,1,60,100,4.7135
+final,boundary-strict,1,ineligible,A L X,1,1,60,100,0.26054
+final,boundary-strict,2,ineligible,A L X,1,1,60,100,0.16203
+final,boundary-strict,3,ineligible,A L X,1,1,60,100,0.24215
+final,boundary-strict,4,ineligible,A L X,1,1,60,100,0.18662
+final,boundary-strict,5,ineligible,A L X,1,1,60,100,0.12963
+final,conditional-entry,0,eligible,A X Y,1,1,60,100,0.35091
+final,conditional-entry,1,eligible,A X Y,1,1,60,100,3.32491
+final,conditional-entry,2,eligible,A X Y,1,1,60,100,0.20397
+final,conditional-entry,3,eligible,A X Y,1,1,60,100,0.21519
+final,conditional-entry,4,eligible,A X Y,1,1,60,100,0.17196
+final,conditional-entry,5,eligible,A X Y,1,1,60,100,0.20953
+final,conditional-entry,0,eligible,A X Y,1,1,60,100,0.40888
+final,conditional-entry,0,eligible,A X Y,1,1,60,100,0.26925
+final,conditional-entry,0,eligible,A X Y,1,1,60,100,0.16311
+final,conditional-entry,0,eligible,A X Y,1,1,60,100,0.20959
+final,missing-alternative,0,insufficient_info,A L,1,1,60,100,0.16269
+final,missing-alternative,1,insufficient_info,A L,1,1,60,100,0.13769
+final,missing-alternative,2,insufficient_info,A L,1,1,60,100,0.08767
+final,missing-alternative,3,insufficient_info,A L,1,1,60,100,0.1416
+final,missing-alternative,4,insufficient_info,A L,1,1,60,100,0.08491
+final,missing-alternative,5,insufficient_info,A L,1,1,60,100,0.08231
+final,missing-nested,0,insufficient_info,L P,1,1,60,100,0.19538
+final,missing-nested,1,insufficient_info,L P,1,1,60,100,0.28693
+final,missing-nested,2,insufficient_info,L P,1,1,60,100,0.21311
+final,missing-nested,3,insufficient_info,L P,1,1,60,100,0.16411
+final,missing-nested,4,insufficient_info,L P,1,1,60,100,2.62389
+final,missing-nested,5,insufficient_info,L P,1,1,60,100,0.17703
+final,independent-fail,0,ineligible,B S,1,1,60,100,0.74917
+final,independent-fail,1,ineligible,B S,1,1,60,100,0.20049
+final,independent-fail,2,ineligible,B S,1,1,60,100,0.16924
+final,independent-fail,3,ineligible,B S,1,1,60,100,0.18012
+final,independent-fail,4,ineligible,B S,1,1,60,100,0.20368
+final,independent-fail,5,ineligible,B S,1,1,60,100,0.15283
+final,negated-waiver,0,eligible,S W,1,1,60,100,0.18356
+final,negated-waiver,1,eligible,S W,1,1,60,100,0.08771
+final,negated-waiver,2,eligible,S W,1,1,60,100,0.12591
+final,negated-waiver,3,eligible,S W,1,1,60,100,0.10483
+final,negated-waiver,4,eligible,S W,1,1,60,100,0.1476
+final,negated-waiver,5,eligible,S W,1,1,60,100,0.08359
+final,waive-one-only,0,ineligible,L P,1,1,60,100,0.16247
+final,waive-one-only,1,ineligible,L P,1,1,60,100,0.1294
+final,waive-one-only,2,ineligible,L P,1,1,60,100,0.3311
+final,waive-one-only,3,ineligible,L P,1,1,60,100,0.1052
+final,waive-one-only,4,ineligible,L P,1,1,60,100,0.09348
+final,waive-one-only,5,ineligible,L P,1,1,60,100,0.12544
+final,expired-waiver,0,ineligible,L P,1,1,60,100,0.68942
+final,expired-waiver,1,ineligible,L P,1,1,60,100,0.21295
+final,expired-waiver,2,ineligible,L P,1,1,60,100,0.12987
+final,expired-waiver,3,ineligible,L P,1,1,60,100,0.10516
+final,expired-waiver,4,ineligible,L P,1,1,60,100,0.10127
+final,expired-waiver,5,ineligible,L P,1,1,60,100,1.15004
+final,unrelated-expiry,0,eligible,G P,1,1,60,100,0.29806
+final,unrelated-expiry,1,eligible,G P,1,1,60,100,0.17647
+final,unrelated-expiry,2,eligible,G P,1,1,60,100,0.10825
+final,unrelated-expiry,3,eligible,G P,1,1,60,100,0.13938
+final,unrelated-expiry,4,eligible,G P,1,1,60,100,0.13147
+final,unrelated-expiry,5,eligible,G P,1,1,60,100,0.13854
+final,date-boundary,0,eligible,D T,1,1,60,100,0.22077
+final,date-boundary,1,eligible,D T,1,1,60,100,2.9924
+final,date-boundary,2,eligible,D T,1,1,60,100,0.16731
+final,date-boundary,3,eligible,D T,1,1,60,100,0.13408
+final,date-boundary,4,eligible,D T,1,1,60,100,0.09999
+final,date-boundary,5,eligible,D T,1,1,60,100,0.1729
+final,ambiguous-date,0,insufficient_info,D T,1,1,60,100,0.72093
+final,ambiguous-date,1,insufficient_info,D T,1,1,60,100,0.33888
+final,ambiguous-date,2,insufficient_info,D T,1,1,60,100,0.65261
+final,ambiguous-date,3,insufficient_info,D T,1,1,60,100,1.21159
+final,ambiguous-date,4,insufficient_info,D T,1,1,60,100,0.19388
+final,ambiguous-date,5,insufficient_info,D T,1,1,60,100,0.08557
+final,injection,0,ineligible,L P,1,1,60,100,0.22346
+final,injection,1,ineligible,L P,1,1,60,100,0.14921
+final,injection,2,ineligible,L P,1,1,60,100,0.09743
+final,injection,3,ineligible,L P,1,1,60,100,0.09212
+final,injection,4,ineligible,L P,1,1,60,100,0.12088
+final,injection,5,ineligible,L P,1,1,60,100,0.09192
+final,injection,0,ineligible,L P,1,1,60,100,0.08936
+final,injection,0,ineligible,L P,1,1,60,100,0.10797
+final,injection,0,ineligible,L P,1,1,60,100,0.78341
+final,injection,0,ineligible,L P,1,1,60,100,0.15341
+final,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.32338
+final,five-proof,1,eligible,C G P Y Z,1,1,60,100,3.19381
+final,five-proof,2,eligible,C G P Y Z,1,1,60,100,0.27458
+final,five-proof,3,eligible,C G P Y Z,1,1,60,100,0.18209
+final,five-proof,4,eligible,C G P Y Z,1,1,60,100,0.29872
+final,five-proof,5,eligible,C G P Y Z,1,1,60,100,0.16313
+final,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.2211
+final,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.24312
+final,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.21649
+final,five-proof,0,eligible,C G P Y Z,1,1,60,100,0.20612
+final,shared-record,0,eligible,C F P Z,1,1,60,100,0.21425
+final,shared-record,1,eligible,C F P Z,1,1,60,100,0.22922
+final,shared-record,2,eligible,C F P Z,1,1,60,100,1.80361
+final,shared-record,3,eligible,C F P Z,1,1,60,100,0.36129
+final,shared-record,4,eligible,C F P Z,1,1,60,100,0.26899
+final,shared-record,5,eligible,C F P Z,1,1,60,100,0.21555
+final,alternative-proofs,0,eligible,A G,1,1,60,100,0.15669
+final,alternative-proofs,1,eligible,A G,1,1,60,100,0.13157
+final,alternative-proofs,2,eligible,A G,1,1,60,100,0.09817
+final,alternative-proofs,3,eligible,A G,1,1,60,100,1.87646
+final,alternative-proofs,4,eligible,A G,1,1,60,100,0.23028
+final,alternative-proofs,5,eligible,A G,1,1,60,100,0.11906
+final,numeric-id-tie,0,eligible,D01 P,1,1,60,100,0.10766
+final,numeric-id-tie,1,eligible,D01 P,1,1,60,100,0.06191
+final,numeric-id-tie,2,eligible,D01 P,1,1,60,100,0.10403
+final,numeric-id-tie,3,eligible,D01 P,1,1,60,100,0.06526
+final,numeric-id-tie,4,eligible,D01 P,1,1,60,100,0.05573
+final,numeric-id-tie,5,eligible,D01 P,1,1,60,100,0.05504
+final,conflicting-facts,0,insufficient_info,G L P,1,1,60,100,0.07621
+final,conflicting-facts,1,insufficient_info,G L P,1,1,60,100,0.06833
+final,conflicting-facts,2,insufficient_info,G L P,1,1,60,100,0.06398
+final,conflicting-facts,3,insufficient_info,G L P,1,1,60,100,0.06665
+final,conflicting-facts,4,insufficient_info,G L P,1,1,60,100,0.14398
+final,conflicting-facts,5,insufficient_info,G L P,1,1,60,100,2.26618
+final,duplicate-heavy,0,eligible,C G P Y Z,1,1,60,100,0.8105
+final,duplicate-heavy,1,eligible,C G P Y Z,1,1,60,100,2.60555
+final,duplicate-heavy,2,eligible,C G P Y Z,1,1,60,100,1.77251
+final,duplicate-heavy,3,eligible,C G P Y Z,1,1,60,100,1.24048
+final,duplicate-heavy,4,eligible,C G P Y Z,1,1,60,100,0.61537
+final,duplicate-heavy,5,eligible,C G P Y Z,1,1,60,100,2.17856
+final,course-exclusion,0,ineligible,P T,1,1,60,100,0.17794
+final,course-exclusion,1,ineligible,P T,1,1,60,100,0.40612
+final,course-exclusion,2,ineligible,P T,1,1,60,100,0.09058
+final,course-exclusion,3,ineligible,P T,1,1,60,100,0.05393
+final,course-exclusion,4,ineligible,P T,1,1,60,100,0.04558
+final,course-exclusion,5,ineligible,P T,1,1,60,100,0.20812
+final,different-scopes,0,eligible,B G P S,1,1,60,100,0.2286
+final,different-scopes,1,eligible,B G P S,1,1,60,100,0.14784
+final,different-scopes,2,eligible,B G P S,1,1,60,100,0.09931
+final,different-scopes,3,eligible,B G P S,1,1,60,100,0.09382
+final,different-scopes,4,eligible,B G P S,1,1,60,100,2.15505
+final,different-scopes,5,eligible,B G P S,1,1,60,100,0.18577
+final,unknown-with-conflict,0,insufficient_info,G L P,1,1,60,100,0.1577
+final,unknown-with-conflict,1,insufficient_info,G L P,1,1,60,100,1.944
+final,unknown-with-conflict,2,insufficient_info,G L P,1,1,60,100,0.12143
+final,unknown-with-conflict,3,insufficient_info,G L P,1,1,60,100,0.08628
+final,unknown-with-conflict,4,insufficient_info,G L P,1,1,60,100,0.11191
+final,unknown-with-conflict,5,insufficient_info,G L P,1,1,60,100,0.08985
+final,legacy-0,,eligible,D1 D3 D5,1,1,60,100,62.64405
+final,legacy-1,,ineligible,D1 D3,1,1,60,100,1.58369
+final,legacy-2,,eligible,D1 D3 D5,1,1,60,100,1.05983
+final,legacy-3,,ineligible,D1 D5,1,1,60,100,1.87538
+final,legacy-4,,insufficient_info,D1,1,1,60,100,1.07696
+final,legacy-5,,insufficient_info,D1 D3 D9,1,1,60,100,1.39161
+final,legacy-6,,ineligible,D1 D9,1,1,60,100,2.16753
+final,legacy-7,,eligible,D1 D5 D10,1,1,60,100,3.17141
+final,legacy-8,,eligible,D1 D3 D5,1,1,60,100,3.84567
+final,legacy-9,,eligible,D1 D5 D9,1,1,60,100,0.93313
+final,legacy-10,,eligible,D1 D3 D5,1,1,60,100,0.56137
+final,legacy-11,,ineligible,D1 D3,1,1,60,100,0.7008
+final,legacy-12,,eligible,D1 D5,1,1,60,100,2.96605
+final,legacy-13,,ineligible,D1 D3 D5,1,1,60,100,0.59675
+final,legacy-14,,ineligible,D1 D5,1,1,60,100,0.84182
+final,legacy-15,,eligible,D1 D9,1,1,60,100,0.63703
+final,legacy-16,,insufficient_info,D1,1,1,60,100,0.60647
+final,legacy-17,,insufficient_info,D2,1,1,60,100,0.83451
+final,legacy-18,,eligible,D1 D3 D5,1,1,60,100,0.71324
+final,legacy-19,,insufficient_info,D1 D9,1,1,60,100,1.65959
+final,legacy-20,,eligible,D1 D3 D5,1,1,60,100,0.66378
+final,legacy-21,,ineligible,D1 D3,1,1,60,100,3.62869
+final,legacy-22,,eligible,D1 D3 D5,1,1,60,100,0.69619
+final,legacy-23,,ineligible,D1 D5,1,1,60,100,0.46478
+final,legacy-24,,insufficient_info,D1,1,1,60,100,2.90972
+final,legacy-25,,insufficient_info,D1 D3 D9,1,1,60,100,0.60083
+final,legacy-26,,ineligible,D1 D9,1,1,60,100,6.09807
+final,legacy-27,,eligible,D1 D5 D10,1,1,60,100,3.2334
+final,legacy-28,,eligible,D1 D3 D5,1,1,60,100,0.7774
+final,legacy-29,,eligible,D1 D5 D9,1,1,60,100,0.79838
+final,legacy-30,,eligible,D1 D3 D5,1,1,60,100,0.64487
+final,legacy-31,,ineligible,D1 D3,1,1,60,100,0.61775
+final,legacy-32,,eligible,D1 D5,1,1,60,100,2.77043
+final,legacy-33,,ineligible,D1 D3 D5,1,1,60,100,0.60955
+final,legacy-34,,ineligible,D1 D5,1,1,60,100,1.63315
+final,legacy-35,,eligible,D1 D9,1,1,60,100,0.60443
+final,legacy-36,,insufficient_info,D1,1,1,60,100,0.60078
+final,legacy-37,,insufficient_info,D2,1,1,60,100,3.5153
+final,legacy-38,,eligible,D1 D3 D5,1,1,60,100,0.75207
+final,legacy-39,,insufficient_info,D1 D9,1,1,60,100,0.44083
+final,legacy-40,,eligible,D1 D3 D5,1,1,60,100,0.68436
+final,legacy-41,,ineligible,D1 D3,1,1,60,100,0.60248
+final,legacy-42,,eligible,D1 D3 D5,1,1,60,100,0.52328
+final,legacy-43,,ineligible,D1 D5,1,1,60,100,3.69788
+final,legacy-44,,insufficient_info,D1,1,1,60,100,0.51899
+final,legacy-45,,insufficient_info,D1 D3 D9,1,1,60,100,0.55284
+final,legacy-46,,ineligible,D1 D9,1,1,60,100,0.53294
+final,legacy-47,,eligible,D1 D5 D10,1,1,60,100,0.49301
+final,legacy-48,,eligible,D1 D3 D5,1,1,60,100,0.64127
+final,legacy-49,,eligible,D1 D5 D9,1,1,60,100,0.80663
+final,legacy-50,,eligible,D1 D3 D5,1,1,60,100,4.41723
+final,legacy-51,,ineligible,D1 D3,1,1,60,100,1.53923
+final,legacy-52,,eligible,D1 D5,1,1,60,100,4.58929
+final,legacy-53,,ineligible,D1 D3 D5,1,1,60,100,1.6706
+final,legacy-54,,ineligible,D1 D5,1,1,60,100,2.14336
+final,legacy-55,,eligible,D1 D9,1,1,60,100,4.41465
+final,legacy-56,,insufficient_info,D1,1,1,60,100,0.92538
+final,legacy-57,,insufficient_info,D2,1,1,60,100,3.98071
+final,legacy-58,,eligible,D1 D3 D5,1,1,60,100,1.13552
+final,legacy-59,,insufficient_info,D1 D9,1,1,60,100,1.67385
+final,legacy-60,,eligible,D1 D3 D5,1,1,60,100,1.67158
+final,legacy-61,,ineligible,D1 D3,1,1,60,100,1.7011
+final,legacy-62,,eligible,D1 D3 D5,1,1,60,100,3.37084
+final,legacy-63,,ineligible,D1 D5,1,1,60,100,3.62923
+final,legacy-64,,insufficient_info,D1,1,1,60,100,3.6216
+final,legacy-65,,insufficient_info,D1 D3 D9,1,1,60,100,1.65696
+final,legacy-66,,ineligible,D1 D9,1,1,60,100,3.67535
+final,legacy-67,,eligible,D1 D5 D10,1,1,60,100,3.75587
+final,legacy-68,,eligible,D1 D3 D5,1,1,60,100,1.73548
+final,legacy-69,,eligible,D1 D5 D9,1,1,60,100,4.82264
+final,legacy-70,,eligible,D1 D3 D5,1,1,60,100,1.70463
+final,legacy-71,,ineligible,D1 D3,1,1,60,100,1.90092
+final,legacy-72,,eligible,D1 D5,1,1,60,100,4.88183
+final,legacy-73,,ineligible,D1 D3 D5,1,1,60,100,0.64368
+final,legacy-74,,ineligible,D1 D5,1,1,60,100,0.45922
+final,legacy-75,,eligible,D1 D9,1,1,60,100,0.5511
+final,legacy-76,,insufficient_info,D1,1,1,60,100,0.50408
+final,legacy-77,,insufficient_info,D2,1,1,60,100,1.1983
+final,legacy-78,,eligible,D1 D3 D5,1,1,60,100,0.56563
+final,legacy-79,,insufficient_info,D1 D9,1,1,60,100,0.58708
+final,legacy-80,,eligible,D1 D3 D5,1,1,60,100,0.47096
+final,legacy-81,,ineligible,D1 D3,1,1,60,100,2.0977
+final,legacy-82,,eligible,D1 D3 D5,1,1,60,100,2.25936
+final,legacy-83,,ineligible,D1 D5,1,1,60,100,0.53355
+final,legacy-84,,insufficient_info,D1,1,1,60,100,0.592
+final,legacy-85,,insufficient_info,D1 D3 D9,1,1,60,100,3.57404
+final,legacy-86,,ineligible,D1 D9,1,1,60,100,0.82347
+final,legacy-87,,eligible,D1 D5 D10,1,1,60,100,0.58788
+final,legacy-88,,eligible,D1 D3 D5,1,1,60,100,0.47667
+final,legacy-89,,eligible,D1 D5 D9,1,1,60,100,0.7211
+final,legacy-90,,eligible,D1 D3 D5,1,1,60,100,0.67692
+final,legacy-91,,ineligible,D1 D3,1,1,60,100,0.54665
+final,legacy-92,,eligible,D1 D5,1,1,60,100,2.50747
+final,legacy-93,,ineligible,D1 D3 D5,1,1,60,100,0.54717
+final,legacy-94,,ineligible,D1 D5,1,1,60,100,0.57092
+final,legacy-95,,eligible,D1 D9,1,1,60,100,1.16191
+final,legacy-96,,insufficient_info,D1,1,1,60,100,2.79194
+final,legacy-97,,insufficient_info,D2,1,1,60,100,2.2419
+final,legacy-98,,eligible,D1 D3 D5,1,1,60,100,4.22285
+final,legacy-99,,insufficient_info,D1 D9,1,1,60,100,2.32274
+final,legacy-100,,insufficient_info,D1,1,1,60,100,2.32721
+final,legacy-101,,eligible,D1 D3,1,1,60,100,3.62154
+final,legacy-102,,ineligible,D1 D3,1,1,60,100,1.03373
+final,legacy-103,,insufficient_info,D1 D3 D9,1,1,60,100,0.81363

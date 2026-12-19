@@ -1,9 +1,9 @@
+import { compareId } from "./evidence-optimizer";
+import { normalize } from "./rules";
 import type { Extraction, Doc } from "../ai/schema";
 import { Fault } from "../schemas";
 export function resolve(x: Extraction) {
-  const records = x.records
-    .slice()
-    .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+  const records = x.records.slice().sort((a, b) => compareId(a.id, b.id));
   const excluded = new Map<string, string>(),
     supersedes: { from: string; to: string; field: string }[] = [];
   const applies = (d: Doc) => {
@@ -23,6 +23,35 @@ export function resolve(x: Extraction) {
   for (const d of records) {
     const reason = applies(d);
     if (reason) excluded.set(d.id, reason);
+  }
+  // Only corrections rooted in an applicable official fact can contribute.
+  // Propagate each field independently through chains, regardless of input order.
+  const usable = new Map<string, Set<string>>();
+  for (const d of records)
+    if (!excluded.has(d.id) && d.kind === "Official record")
+      usable.set(d.id, new Set(d.facts.map((f) => f.field)));
+  const corrections = records.filter(
+    (d) => !excluded.has(d.id) && d.kind === "Correction",
+  );
+  const byId = new Map(records.map((d) => [d.id, d]));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const d of corrections) {
+      const valid = usable.get(d.id) ?? new Set<string>();
+      for (const { field } of d.facts)
+        if (
+          !valid.has(field) &&
+          d.replaces.some(
+            (id) =>
+              byId.get(id)?.student === d.student && usable.get(id)?.has(field),
+          )
+        ) {
+          valid.add(field);
+          changed = true;
+        }
+      usable.set(d.id, valid);
+    }
   }
   const pool = records.filter((d) => !excluded.has(d.id));
   const finals = pool.filter((d) => d.kind === "Final policy");
@@ -63,6 +92,11 @@ export function resolve(x: Extraction) {
     visited.add(id);
   }
   for (const d of pool) visit(d.id, []);
+  // Check cycles before removing orphaned corrections. An orphan can never
+  // suppress a rooted field, because the edge would itself ground the orphan.
+  for (const d of corrections)
+    if (!usable.get(d.id)?.size)
+      excluded.set(d.id, "No applicable correction target");
   for (const d of pool) {
     const fields = removed.get(d.id);
     if (
@@ -85,20 +119,29 @@ export function resolve(x: Extraction) {
     .filter((d) => d.kind === "Official record" || d.kind === "Correction")
     .flatMap((d) =>
       d.facts
-        .filter((f) => !removed.get(d.id)?.has(f.field))
+        .filter(
+          (f) =>
+            usable.get(d.id)?.has(f.field) && !removed.get(d.id)?.has(f.field),
+        )
         .map((f) => ({ ...f, id: d.id })),
     );
+  const policies = finals
+    .filter((d) => !excluded.has(d.id))
+    .map((d) => ({ ...d, rule: normalize(d.rule!) }));
+  const uncertain = new Set(
+    pool
+      .filter((d) => !x.date && (d.from || d.until) && !excluded.has(d.id))
+      .map((d) => d.id),
+  );
   return {
     records,
     excluded,
     supersedes,
     facts,
-    policies: finals.filter((d) => !excluded.has(d.id)),
+    policies,
     waivers: pool.filter((d) => d.kind === "Exception"),
     drafts: pool.filter((d) => excluded.get(d.id) === "Draft only"),
-    undated: pool.some(
-      (d) => !x.date && (d.from || d.until) && !excluded.has(d.id),
-    ),
+    uncertain,
   };
 }
 export type Context = ReturnType<typeof resolve>;

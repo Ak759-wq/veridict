@@ -18,7 +18,13 @@ export const decision = z.enum(["eligible", "ineligible", "insufficient_info"]);
 export const answer = z.strictObject({
   decision,
   evidence: z
-    .array(id)
+    .array(
+      z
+        .string()
+        .min(1)
+        .max(100)
+        .refine((v) => v === v.trim()),
+    )
     .min(1)
     .max(5)
     .refine((ids) => new Set(ids).size === ids.length),

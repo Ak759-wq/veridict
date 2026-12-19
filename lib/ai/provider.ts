@@ -51,9 +51,9 @@ export const openrouter: Provider = async (packet) => {
       if (response.ok) {
         const json = await response.json();
         const content = json?.choices?.[0]?.message?.content;
-        if (typeof content !== "string" || json.error)
-          throw new Fault("Missing structured model output", 502);
         try {
+          if (typeof content !== "string" || json.error)
+            throw new Fault("Missing structured model output", 502);
           return validateModel(packet, JSON.parse(content));
         } catch (error) {
           if (attempt) throw error;
@@ -72,7 +72,12 @@ export const openrouter: Provider = async (packet) => {
         response.status >= 500 ||
         response.status === 408
       ) {
-        const retry = Number(response.headers.get("retry-after"));
+        const header = response.headers.get("retry-after")?.trim();
+        const retry = !header
+          ? 0
+          : /^\d+$/.test(header)
+            ? Number(header)
+            : (Date.parse(header) - Date.now()) / 1000;
         if (attempt || retry > 4)
           throw new Fault(
             "OpenRouter unavailable. Retry later.",
