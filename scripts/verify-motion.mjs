@@ -34,12 +34,12 @@ try {
           p
             .locator(".traveler")
             .evaluateAll((list) =>
-              list.map((x) => x.getBoundingClientRect().y),
+              list.map((x) => x.getBoundingClientRect().x),
             );
         const a = await dots();
         await p.waitForTimeout(565);
         assert.ok(
-          (await dots()).some((y, i) => Math.abs(y - a[i]) > 1),
+          (await dots()).some((x, i) => Math.abs(x - a[i]) > 1),
           "SVG pulses move",
         );
         if (device === "desktop") {

@@ -17,7 +17,6 @@ import {
   X,
   Pause,
 } from "lucide-react";
-import { Workflow, Terrain } from "@/components/Workflow";
 import { run } from "@/components/Shell";
 import { Verdict, Citations } from "@/components/Shared";
 import { sample } from "@/lib/demo";
@@ -269,37 +268,74 @@ export default function Landing() {
           },
         );
       }
-      gsap.utils
-        .toArray<HTMLElement>(".story article")
-        .forEach((element, i) =>
-          ScrollTrigger.create({
-            trigger: element,
-            start: "top 59%",
-            end: "bottom 59%",
-            onEnter: () => set(i),
-            onEnterBack: () => set(i),
-          }),
-        );
+      gsap.utils.toArray<HTMLElement>(".story article").forEach((element, i) =>
+        ScrollTrigger.create({
+          trigger: element,
+          start: "top 59%",
+          end: "bottom 59%",
+          onEnter: () => set(i),
+          onEnterBack: () => set(i),
+        }),
+      );
     }, root);
     return () => ctx.revert();
   }, []);
   return (
     <div ref={root}>
       <section className="intro">
-        <Terrain />
+        <svg
+          className="proof-garden"
+          viewBox="0 0 830 467"
+          role="img"
+          aria-label="Two glass records send evidence to a verified shield among wildflowers."
+        >
+          {["M309 302 Q327 276 347 294", "M523 302 Q505 276 483 294"].map(
+            (d) => (
+              <g key={d}>
+                <path
+                  d={d}
+                  stroke="#ddffad"
+                  strokeWidth=".85"
+                  strokeDasharray="2 2"
+                  fill="none"
+                />
+                {!reduce && (
+                  <circle className="traveler" r="2.1" fill="#ffffdf">
+                    <animateMotion
+                      dur="1.65s"
+                      path={d}
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                )}
+              </g>
+            ),
+          )}
+          {!reduce && (
+            <ellipse cx="415" cy="405" rx="43" ry="5" fill="#ddff8e">
+              <animate
+                attributeName="opacity"
+                values="0.5;0;0;0.5"
+                keyTimes="0;0.45;0.8;1"
+                dur="1.65s"
+                repeatCount="indefinite"
+              />
+            </ellipse>
+          )}
+        </svg>
         <div className="wrap front">
           <div className="pitch">
             <div className="eyeline reveal">
               <i />
-              Evidence-based decision intelligence
+              Decision intelligence
             </div>
             <h1>
               <span className="reveal">The evidence</span>{" "}
               <em className="reveal">speaks for itself.</em>
             </h1>
             <p className="reveal">
-              Turn placement records into a clear eligibility decision, backed
-              by the smallest set of supporting evidence.
+              Check placement eligibility and trace every decision to its
+              source.
             </p>
             <div className="actions reveal">
               <Link
@@ -325,9 +361,6 @@ export default function Landing() {
                 Watch Demo
               </motion.button>
             </div>
-          </div>
-          <div className="visual">
-            <Workflow />
           </div>
         </div>
       </section>
