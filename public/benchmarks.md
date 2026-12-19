@@ -33,4 +33,4 @@ A correct decision earns 40 points. Evidence earns the best 120 × shared IDs /
 (submitted count + accepted count) across accepted proofs. Invalid or absent
 answers earn zero overall and remain in the denominator.
 
-[Methods and saved observations](https://github.com/Ak759-wq/Ak759-wq-veridict/blob/main/EVALUATION.md)
+[Methods and saved observations](https://github.com/Ak759-wq/veridict/blob/main/EVALUATION.md)

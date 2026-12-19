@@ -1,72 +1,117 @@
 # VERIDICT
-Every decision deserves proof.
 
-A campus placement eligibility workspace for the Klymb.ai Context War brief. This is an independent implementation. The bundled cases are synthetic. No official qualifying set was supplied.
+**Live website** · https://fleet-lagoon-eqmktee.vercel.app
 
-## Submission
+**Which records prove a student qualifies for a placement drive?** VERIDICT reads a packet of policies, transcripts, corrections and messages, then returns a decision with the smallest supporting set of up to five records.
 
-[Application](https://fleet-lagoon-eqmktee.vercel.app) · [Workspace](https://fleet-lagoon-eqmktee.vercel.app/workspace) · [Source](https://github.com/Ak759-wq/Ak759-wq-veridict) · [Benchmark report](public/benchmarks.md) · [Disclosures](PREBUILT.md) · [Development log](PROMPTS.md)
+[Open the workspace](https://fleet-lagoon-eqmktee.vercel.app/workspace) · [API examples](https://fleet-lagoon-eqmktee.vercel.app/docs) · [Benchmark report](public/benchmarks.md) · [Development log](PROMPTS.md) · [Component disclosures](PREBUILT.md)
 
-Send POST requests to `https://fleet-lagoon-eqmktee.vercel.app/api/context-war` with JSON fields `case_id`, `question` and `documents` (an array of objects with string `id` and `text`). The brief uses 30 documents. The server supports 1–60, up to 4,000 characters each and 128,000 bytes total. Success contains only `decision` (eligible, ineligible or insufficient_info) and `evidence` (1–5 unique input IDs). Errors carry no verdict. Failed requests can score zero.
+![VERIDICT offline sample showing the source documents, selected policy and three citations supporting Asha’s eligibility](docs/workspace.png)
 
-## Run locally
+## Follow one decision
 
-Use Node 24 and npm. Run `npm ci` then `npm run dev`. Open http://localhost:3000. Launch Workspace opens /workspace. The initial 30-record packet includes the four demonstration records plus labeled noise. Local rule analysis works immediately. Use Load sample for the exact four-record example.
+In the 30-record sample, Asha has a **7.2 CGPA**. An early draft sets the minimum at 7.5, but the final policy lowers it to 7.0. The difference changes her result.
 
-To enable OpenRouter runtime extraction, copy .env.example to .env.local and set OPENROUTER_API_KEY server-side. Restart the process. AI_PROVIDER defaults to openrouter. AI_MODEL defaults to openai/gpt-4.1-mini. The model catalog advertises response_format support. In an earlier release live extraction was verified on a synthetic correction case. No Gemini dependency. A request that needs a model and lacks a key returns 503. Never expose the key with a NEXT_PUBLIC prefix. No persistent database. Changes live in the current tab until refresh. Export JSON to keep edits.
+| Record | What it establishes | Cited? |
+| --- | --- | --- |
+| D1 · Final policy | At least 7.0 CGPA and zero active backlogs | Yes |
+| D2 · Draft | Proposed a 7.5 minimum before D1 replaced it | No |
+| D3 · Official grade | Asha has a 7.2 CGPA | Yes |
+| D5 · Official backlog record | Asha has zero active backlogs | Yes |
 
-## Interface
+**Verdict — eligible.** D1 defines the requirements. D3 and D5 prove she meets both. Open **Evidence graph** to trace the citations. To test a different outcome locally, edit D5 to read “Asha has 1 active backlog.” and run the analysis again. D1 and D5 now prove ineligibility on their own.
 
-- / has an animated walkthrough, reasoning pipeline and an interactive grade experiment.
-- /workspace lets you browse, filter, edit, import, export and analyze. Changes invalidate results.
-- /evidence visualizes the current report and explains exclusions.
-- /evaluation executes individual and batch calls to the actual judging route. Import an array of {packet, expected, accepted, pair?}. The accepted field is an array of arrays of document IDs. Download the dataset for examples.
-- /counterfactual compares two real analyses with one changed or added record.
-- /docs includes the request tester and copyable cURL and JavaScript examples.
+## Run locally without an API key
 
-## API
-
-POST application/json to /api/context-war. The demo and HTTP assertions are in scripts/http.mjs. Success returns exactly {"decision":"eligible","evidence":["D1","D3","D5"]} for that example. POST /api/analyze adds records, checks, source, timing and supersession edges. Both routes use identical validation and engine code. INPUT_MAP supports mapping the canonical keys to alternate names. The UI uses canonical fields. See .env.example. Errors are non-2xx JSON.
-
-## Pipeline and limitations
-
-1. Validate packet size, field lengths and unique IDs. With a key configured, every analysis POST including each batch case sends the complete packet to OpenRouter. The build-time sample is labeled separately and never calls the provider. Only without a configured key can the anchored offline grammar in lib/ai/local.ts be used. Unrecognized language then returns 503. GET /api/analyze returns a configuration flag. This flag cannot verify key validity or available credits. See prompts/extract.ts. Two attempts maximum, 24 seconds each. No fabricated fallback on failure.
-2. Validate extracted structure, one row per ID and exact source excerpts. Natural-language interpretation still depends on the model. Verbatim quotes do not guarantee the model correctly represented their meaning. Use fictional records. Configured requests send all records to OpenRouter and its model provider.
-3. Resolve identity, time bounds, policy scope and explicit replacements before pruning any evidence. Facts are replaced per field. Missing as-of dates for dated records produce uncertainty. Different active rule trees in the same scope are treated conservatively as conflicting. Independent components use separate scopes. Extraction expects one primary classification and subject per record, consistent names and units, explicit correction targets and unconditional field waivers. Compound multi-student records and implied amendments need special review.
-4. Evaluate AND, OR, NOT with four states. A single failure defeats a conjunction. All paths must fail for a disjunction to fail. Missing data never means false. The graph shows individual tests, including unused alternatives. Inspect the source policy for logical grouping.
-5. Combine provenance sets by union, drop supersets and select shortest proofs, breaking ties by numeric-aware ID ordering. A policy alone can identify a missing required fact when absence is established from the full packet. A conflicting pair explains an unresolved field. Proofs cannot restore discarded records. Independent Boolean replay checks the entire packet and the chosen citations, including deletion checks for decisive answers. Missing information always relies on full-packet inspection. No 1–5 record proof, cycles or a search exceeding 2,048 surviving sets or 150,000 candidate combinations returns 422 instead of a truncated answer.
-
-## Checks and deployment
-
-Run npm run lint, npm run check, npm test and npm run build. Start with npm start. For a local Chromium installation run CHROME=/path/to/chromium npm run browser. Run node scripts/http.mjs http://localhost:3000 for API smoke checks. See EVALUATION.md for results.
-
-On Vercel use the Next.js preset and Node 24. Configure the server variables from .env.example and redeploy after changes. Both routes are public by design. Before enabling paid calls set a key spending limit, configure firewall rate limits at the host and monitor usage. No authentication, persistent packet storage or built-in distributed rate limiter. No real student data should be submitted.
-
-## Verify the model
-
-After configuring .env.local, run the following against the real service. The test generates unique document IDs, exercises a natural-language policy with an official correction and verifies the source, verdict and minimal evidence. This uses provider credits. The default tests prevent accidental paid calls.
+Use Node.js 24 and npm. From the repository root, run
 
 ```sh
-LIVE_TEST=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run --project live
+npm ci
+npm run dev
 ```
 
-Use an unconfigured server for offline browser and batch testing. Run `node scripts/verify-motion.mjs` with BASE_URL set to the server URL and CHROME pointing to a Chromium binary. Never submit confidential records.
+Open [localhost:3000/workspace](http://localhost:3000/workspace). Leave both OpenRouter key variables unset for offline testing. The local parser recognizes the bundled examples and a limited grammar. Unrecognized packets return HTTP 503 when no provider is configured.
 
-## Judging reliability and model costs
+## Context War judging API
 
-The judging route shares up to 64 concurrent identical-packet analyses per process across distinct keys. Further distinct keys proceed independently. A SHA-256 digest covers the validated ordered packet and server model, provider and credential settings. A process keeps up to 128 successful answers for reuse within 60 seconds, with lazy expiry and oldest-first eviction. It stores no raw documents in the completed cache. Errors and detailed analyses bypass reuse. HTTP responses specify no-store. A wrong but structurally valid verdict can repeat during that minute. Separate Vercel instances and cold starts can repeat work.
+**POST** `https://fleet-lagoon-eqmktee.vercel.app/api/context-war`<br>
+**Content type** `application/json` · Public endpoint · No client credential required
 
-There is no per-IP application quota. Vercel protections, upstream limits, timeouts and account balance can still prevent judging. OpenRouter receives at most two attempts with 24-second deadlines. A long Retry-After can return 429 immediately. Avoid restrictive shared-IP firewall rules for judges. A public endpoint with funded credentials can incur charges even with caching.
+The [supplied brief](brief.txt) describes 30-document packets and labels the input mapping provisional. This shorter example runs against your local server.
 
-The server also accepts OPENROUTER_KEY as a legacy fallback. The default model is paid. The [OpenRouter catalog](https://openrouter.ai/api/v1/models) listed google/gemma-4-26b-a4b-it:free, google/gemma-4-31b-it:free and z-ai/glm-5.3:free at zero input and output token prices with response_format support during review. These are candidates only. Availability, quotas, actual JSON compliance, speed and extraction quality remain unverified. No model switch or automatic fallback was added. A configured status cannot establish pricing or a working credential.
+```sh
+curl -sS http://localhost:3000/api/context-war \
+  -H 'Content-Type: application/json' \
+  --data-binary @- <<'JSON'
+{
+  "case_id": "case_001",
+  "question": "Is Asha eligible for the Nexa placement drive?",
+  "documents": [
+    {"id": "D1", "text": "Final policy: CGPA must be at least 7.0 and active backlogs must be zero."},
+    {"id": "D2", "text": "Draft policy: minimum CGPA is 7.5."},
+    {"id": "D3", "text": "Asha's official CGPA is 7.2."},
+    {"id": "D5", "text": "Asha has zero active backlogs."}
+  ]
+}
+JSON
+```
 
-## Verified production deployment
+A successful response contains exactly two fields.
 
-Vercel deployment `dpl_Hu5qbgKjzJfV1tidVjZvNYKBvepS` serves commit
-`72e4e4d712313da5d3ba2f0e42e3e8f16c1dc86c` at the production URL above.
-The subsequent documentation commit records verification only. The supplied
-brief labels the input mapping provisional. No separate official dataset schema
-was available. The final release received offline successful-response tests
-and public request validation tests only. A configured OpenRouter credential
-is present. No project AI_MODEL override appeared in production settings.
-Assume the paid default can be used for valid requests.
+```json
+{"decision":"eligible","evidence":["D1","D3","D5"]}
+```
+
+- `decision` is `eligible`, `ineligible` or `insufficient_info`. Missing facts or unresolved conflicts can produce `insufficient_info` unless another fact conclusively rules the student out.
+- `evidence` contains 1–5 distinct IDs from the submitted packet. The server accepts 1–60 documents, at most 4,000 characters each and 128,000 bytes per request.
+- Invalid requests and provider failures return non-2xx JSON errors. Use `POST /api/analyze` for detailed checks, exclusions, source text and timing.
+
+## How the engine selects evidence
+
+1. **Extract facts.** [OpenRouter](lib/ai/provider.ts) interprets natural language using the [extraction prompt](prompts/extract.ts). [Validation](lib/ai/schema.ts) checks record coverage, IDs and supplied excerpts. A correct quote can still be misinterpreted.
+2. **Resolve authority.** The [resolver](lib/engine/authority.ts) applies student and company scope, dates and explicit corrections across the full packet. Removing a citation cannot bring a superseded record back into force.
+3. **Evaluate requirements.** The [decision engine](lib/engine/decision.ts) evaluates the rules deterministically. A failed requirement can defeat a conjunction. Every alternative must fail to rule out an OR pathway.
+4. **Check the proof.** The [optimizer](lib/engine/evidence-optimizer.ts) combines overlapping citations and selects a shortest proof. The [verifier](lib/engine/verifier.ts) replays decisive answers and tests citation removal. An unrepresentable proof or exhausted search budget can return HTTP 422.
+
+## What has been measured
+
+All cases below are synthetic. The reference runs supply structured facts directly, so they measure reasoning independently of language extraction.
+
+| Evaluation | Correct decisions | Mean evidence /60 | Mean case /100 | Invalid |
+| --- | ---: | ---: | ---: | ---: |
+| Annotated regression after fixes | 30/30 | 60 | 100 | 0 |
+| Separate reference cases | 50/50 | 60 | 100 | 0 |
+| Earlier live smoke test | 3/3 | 60 | 100 | 0 |
+| Later live preflight | 2/3 | 40 | 66.67 | 1 |
+
+The later live preflight included one HTTP 502 and one correct verdict with a missed expiry date. Both live runs predate the deployed release. **Live accuracy on the 50-case set remains unmeasured.** See [evaluation methods and saved results](EVALUATION.md) for latency, scoring, shuffles and citation-removal tests.
+
+## Verify a checkout
+
+```sh
+npm run check
+npm run lint
+LIVE_TEST=0 npm test
+npm run build
+```
+
+With the offline server running in another terminal, run `node scripts/http.mjs http://localhost:3000` to check the example, detailed analysis, duplicate IDs and a full packet. For browser checks, set `CHROME` to your Chromium executable and run `npm run browser`.
+
+## OpenRouter and deployment
+
+> **Cost and privacy** — Configured analyses send the packet to OpenRouter and its upstream provider. Use fictional records only. The default model is paid. Public requests can consume credits.
+
+Copy [.env.example](.env.example) to `.env.local` for local configuration, or set the variables in Vercel and redeploy. Keep credentials server-side and out of Git. Never use a `NEXT_PUBLIC_` prefix for a secret.
+
+| Variable | Purpose |
+| --- | --- |
+| `OPENROUTER_API_KEY` | Server credential. The legacy fallback is `OPENROUTER_KEY`. |
+| `AI_PROVIDER` | Defaults to `openrouter`. |
+| `AI_MODEL` | Defaults to `openai/gpt-4.1-mini`. Check [current pricing and JSON support](https://openrouter.ai/models) before changing models. |
+| `INPUT_MAP` | Optional JSON mapping for alternative input field names. |
+
+The judging route shares identical in-flight requests and reuses up to 128 successful answers per process for 60 seconds. Failures and detailed reports bypass reuse. Separate instances may repeat work. OpenRouter gets up to two attempts with 24-second deadlines. Upstream quotas and hosting protections can still block requests. Set a spending limit before exposing a funded key.
+
+**Verified deployment** · [Live application](https://fleet-lagoon-eqmktee.vercel.app) · Vercel `dpl_Hu5qbgKjzJfV1tidVjZvNYKBvepS` · Commit `72e4e4d712313da5d3ba2f0e42e3e8f16c1dc86c`
+
+The release audit matched all 84 expected deployed files. It checked successful responses locally and invalid requests in production. Later documentation changes leave the application code unchanged.
