@@ -5,6 +5,9 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   GitBranch,
+  ScanText,
+  FileSearch,
+  Link2,
   Search,
   SlidersHorizontal,
   FileText,
@@ -318,7 +321,9 @@ export default function Workspace() {
       </fieldset>
       <fieldset className="case" disabled={busy}>
         <label className="question">
-          Placement question
+          <span className="question-caption">
+            <ScanText /> Placement question
+          </span>
           <textarea
             rows={2}
             value={question}
@@ -448,7 +453,9 @@ export default function Workspace() {
                 </div>
                 {meta && report && (
                   <section className="provenance">
-                    <h3>Source details</h3>
+                    <h3>
+                      <FileSearch /> Source details
+                    </h3>
                     <dl>
                       <dt>Classification</dt>
                       <dd>{meta.kind}</dd>
@@ -484,7 +491,9 @@ export default function Workspace() {
                       (c) => c.policy.includes(id) || c.ids.includes(id),
                     ) && (
                       <>
-                        <h3>Linked requirements</h3>
+                        <h3>
+                          <Link2 /> Linked requirements
+                        </h3>
                         {report.checks
                           .filter(
                             (c) => c.policy.includes(id) || c.ids.includes(id),
@@ -529,7 +538,9 @@ export default function Workspace() {
             report && (
               <span className="row muted">
                 <Clock3 />
-                {report.ms} ms
+                {report.ms >= 1000
+                  ? (report.ms / 1000).toFixed(2) + " s"
+                  : report.ms + " ms"}
               </span>
             )
           )}
@@ -557,7 +568,13 @@ export default function Workspace() {
                     : "The available records cannot establish eligibility. Check missing or conflicting evidence."}
               </p>
             </motion.div>
-            <h3>Requirements</h3>
+            <h3>
+              Requirements{" "}
+              <span className="passcount">
+                {report.checks.filter((c) => c.state === "PASS").length} of{" "}
+                {report.checks.length} passed
+              </span>
+            </h3>
             {report.checks.map((c, i) => {
               const Icon =
                 c.state === "PASS"
@@ -567,10 +584,14 @@ export default function Workspace() {
                     : CircleHelp;
               return (
                 <div key={i} className="check">
+                  <span className="sr-only">{c.state}</span>
                   <Icon className={c.state} />
                   <div>
                     {c.label}
                     <span>
+                      {c.state === "PASS" || c.state === "FAIL"
+                        ? "Recorded · "
+                        : ""}
                       {c.state === "CONFLICT" ? "Conflict · " : ""}
                       {c.actual}
                     </span>
