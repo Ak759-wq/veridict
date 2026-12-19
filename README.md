@@ -112,6 +112,6 @@ Copy [.env.example](.env.example) to `.env.local` for local configuration, or se
 
 The judging route shares identical in-flight requests and reuses up to 128 successful answers per process for 60 seconds. Failures and detailed reports bypass reuse. Separate instances may repeat work. OpenRouter gets up to two attempts with 24-second deadlines. Upstream quotas and hosting protections can still block requests. Set a spending limit before exposing a funded key.
 
-**Verified deployment** · [Live application](https://fleet-lagoon-eqmktee.vercel.app) · Vercel `dpl_Hu5qbgKjzJfV1tidVjZvNYKBvepS` · Commit `72e4e4d712313da5d3ba2f0e42e3e8f16c1dc86c`
+**Verified deployment** · [Live application](https://fleet-lagoon-eqmktee.vercel.app) · Vercel `dpl_6GR3oikiGKE12dCxL8Ttij9WZTuE` · Commit `5ce8d7132bb375490aa4ad3f187b7be84b517ec8`
 
-The release audit matched all 84 expected deployed files. It checked successful responses locally and invalid requests in production. Later documentation changes leave the application code unchanged.
+The release audit matched all 86 expected deployed files. It checked successful responses locally and invalid requests in production. Later documentation changes leave the application code unchanged.
