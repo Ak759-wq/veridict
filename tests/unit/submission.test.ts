@@ -254,3 +254,33 @@ it("fails closed on a gateway error then malformed output and permits a fresh re
   });
   expect(fetcher).toHaveBeenCalledTimes(3);
 });
+it("does not mistake an unrelated ID for proof of uncertainty on null replay", () => {
+  const c = context([
+    policy("P", atom("a")),
+    fact("A", { other: 1 }),
+    fact("F", { a: 1 }),
+    fact("G", { a: 0 }),
+  ]);
+  const r = evaluate(c);
+  expect(verify(c, { ...r, proofs: [["A"], ...r.proofs] })).toEqual({
+    decision: "insufficient_info",
+    evidence: ["F", "G", "P"],
+  });
+  expect(() => verify(c, { ...r, proofs: [["P"]] })).toThrow();
+});
+it("requires all four failed routes to explain why a fifth missing route matters", () => {
+  const rules = ["a", "b", "c", "d", "missing"].map((field) => atom(field, 0));
+  expect(decide([policy("P", { any: rules }), ...many])).toEqual({
+    decision: "insufficient_info",
+    evidence: ["D1", "D8", "D15", "D22", "P"],
+  });
+});
+it("never truncates an overflow proof requiring six records", () => {
+  expect(() =>
+    decide([
+      policy("P", { all: [four, atom("extra")] }),
+      ...many,
+      fact("X", { extra: 1 }),
+    ]),
+  ).toThrow(/No sufficient proof/);
+});
