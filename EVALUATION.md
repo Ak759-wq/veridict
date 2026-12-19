@@ -1,5 +1,51 @@
 # Reproducible evaluation
 
+## Final raw-packet audit
+
+**Release status.** The 50-case live benchmark remains unmeasured. The production endpoint exposes a single server-configured provider, with no per-request model selector or billing information. The user restricted live work to that endpoint and subsequently prohibited paid models. No paid batch or redeployment was run. The existing public deployment may still incur charges if called. No production settings were changed.
+
+### Observed production preflight
+
+Before the no-paid-model instruction, three independent synthetic packets were sent with at most two in flight. No labeled extraction or expected decision was sent. The [saved responses](tests/final/preflight.json) are from the existing deployment, not the candidate commit. The client retained the status but discarded the error body on the failed request, so its root cause is unknown.
+
+| Case | Production route | Observation | Evidence points | Case points | Wall time |
+|---|---|---|---:|---:|---:|
+| Employment and major waiver | /api/analyze | Eligible, correct three IDs, expiry missing in extraction | 60 | 100 | 6,575 ms |
+| Two-hop corrected grade with injection | /api/context-war | Ineligible, correct two IDs | 60 | 100 | 7,085 ms |
+| Concurrent final policies | /api/analyze | HTTP 502, no answer | 0 | 0 | 8,903 ms |
+
+Decision accuracy and exact evidence set match were each 2/3 (66.7%). Mean evidence was 40/60 and mean case score was 66.67/100 with invalid answers scored zero. One invalid response out of three (33.3%). Mean latency was 7,521 ms and median 7,085 ms. No inference about general model accuracy follows from this small mixed-route sample. The judging route returned exactly decision and evidence. The detailed route is scored using its nested answer. Both successful proofs passed full-context ablation with all five individual removals necessary.
+
+Only one detailed extraction was available. The five targeted document classes matched, but D10 lacked its explicit 2026-06-01 expiration. The eligibility decision on 2026-05-12 happened to be correct. The saved extraction failed the packet-level field checks. The detailed route does not expose its extracted question date, so replay uses the labeled evaluation date. The other successful response exposed no extraction and the failed response has none to evaluate. No model comparison or live consistency estimate is available.
+
+The application default is GPT-4.1 Mini, but the deployment's exact model and actual token usage were not verified. At the catalog rates observed for that default ($0.40 per million input and $1.60 per million output tokens), an illustrative 2,000 input and 1,000 output tokens per attempt gives about $0.0072 for three single attempts or $0.0144 if all three used two attempts. This is an estimate, not a bill or cap. No further inference requests were sent after the restriction. A catalog listing for a free model does not guarantee the production server uses it.
+
+### Separate reference benchmark
+
+[50 scenarios](tests/final/cases.txt) were frozen in 78193ab before scoring any model on them. Each has a written rationale, explicit decision, one or more accepted proofs and 30 raw documents. The cases cover 23 eligible, 17 ineligible and 10 insufficient_info decisions. They include near namesakes, cross-company distractors, conflicting finals, branching corrections, waiver boundaries, malicious instructions, alternatives, combined records and missing data. The core records and reasoning were authored and checked individually. The remaining slots sample a shared bank of 50 campus notices without replacement per packet. These are 1,500 document positions, not 1,500 independently authored texts. No external human adjudication was performed.
+
+| Test | Result | Scope |
+|---|---|---|
+| Deterministic engine with reference semantics | 50/50 decisions and exact accepted sets, 60/60 evidence, 100/100 case, zero invalid | Excludes model extraction |
+| Removal of each citation with full authority frozen | 118/118 removals broke the proof | Includes three five-record proofs |
+| Eight shuffles and eight paraphrases | 16/16 reference replays stable | Semantics held constant. Live extraction consistency unknown |
+| Four fresh cases authored after fixes | 4/4 reference decisions and proofs | Never sent to a model |
+| Raw HTTP handler without credentials | All 70 requests returned 503, no fetch calls | 50 originals, 16 variants, four fresh cases. No offline grammar coverage |
+
+The text file contains both source material and private scoring labels. Only the generated packet field belongs on the wire. The evaluator compares target classes, attribution, normalized rule structure and operators, values, explicit references, validity dates and waiver count. It ignores arbitrary field naming, so it is a partial diagnostic. It is not a full semantic parser. Inspection of results on other providers remains pending. A successful test against reference facts does not imply successful natural-language extraction.
+
+Proof tests retain the authority graph of the entire packet. For decisive answers they remove one ID at a time and replay the rule. For insufficient_info, obtaining null on a smaller set is too weak, so a complete uncertainty witness must survive as well. The witness check shares the engine's proof enumerator. Expected proof labels provide a separate check. Invalid, duplicate, empty, excessive or unknown citations score zero under the supplied Context War brief. Score is 40 for the decision plus the best 120 times overlap divided by the sum of citation counts. No official hidden cases were available.
+
+### Failure handling and release checks
+
+The first five new transport tests exposed four failures. The candidate rejects a truncated completion even when its JSON parses, padded IDs on model or input records, and inverted validity intervals. A separate test reproduced the missing expiry. The validator now recovers explicit as-of dates at the end of the question and unambiguous single-date waiver endings. The prompt distinguishes time bounds from submission deadlines. Replaying the saved extraction now restores the expiry and the original decision. A separate after-expiry counterfactual rejects eligibility. This is offline verification of validation, not proof the revised prompt fixes the model.
+
+Six simultaneous controlled requests with deliberately interleaved responses returned 200, 200, 502, 502, 504 and 200 in input order, with no cross-request citation contamination. The test covers 429 recovery, malformed output, persistent 503 and simulated timeout. Existing retry and cancellation tests also ran. These are fault injections, not measurements of live provider capacity.
+
+To reproduce without API spending, run `LIVE_TEST=0 npm test` and `npm run check` and `npm run lint`. For a raw-only export run `RAW_EXPORT=/tmp/veridict-packets.json node_modules/.bin/vitest run tests/integration/export-packets.test.ts`. The optional score-raw test reads previously captured numbered responses via RESULTS_DIR and never sends requests.
+
+Release candidate d5114ac passed type checking, lint and the production build in an isolated checkout. Next.js warned about multiple workspace lockfiles. Vitest passed 214 tests. Three gated tests were skipped (live inference, packet export and external replay). The raw export was also run separately. On the isolated local production server, three 30-document offline packets covering all decision classes returned HTTP 200 application/json with exactly the two required fields and expected evidence. Duplicate input IDs returned 400 and an unseen packet without credentials returned 503. This checks the supplied brief's case_id, question and documents[{id,text}] interface. The organiser's hidden input schema remains unconfirmed.
+
 ## Backend reliability audit
 
 The local baseline was 99de597. Test-only commit 3c25e30 froze the cases and expected evidence before the engine changed. The new labels are synthetic, authored from the supplied Context War brief. They are regression targets. There is no official hidden-set score, estimate of overall hackathon points or measured improvement in model accuracy.
