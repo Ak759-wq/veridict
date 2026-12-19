@@ -52,3 +52,4 @@ Deployed b2335bb0fcb08abb61476af007abf35d1384a9aa to a temporary Vercel release 
 The server also accepts OPENROUTER_KEY when OPENROUTER_API_KEY is absent or blank.
 
 Production release db01117 at https://fleet-lagoon-eqmktee.vercel.app supersedes the temporary deployment. Verified both endpoints with OpenRouter enabled.
+Production aeaee4e fixes full-packet extraction. The server binds exact input text by ID and verifies explicitly classified noise, coverage, uniqueness and supplied quotes. Incomplete structured results are retried once within the overall two-attempt budget.
