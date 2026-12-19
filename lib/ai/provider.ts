@@ -1,6 +1,6 @@
 import { prompt } from "../../prompts/extract";
 import { Fault, Packet } from "../schemas";
-import { validate, Extraction } from "./schema";
+import { validate, validateModel, Extraction } from "./schema";
 import { local } from "./local";
 export type Provider = (p: Packet) => Promise<Extraction>;
 function runtimeKey() {
@@ -20,7 +20,7 @@ export const openrouter: Provider = async (packet) => {
       "OpenRouter is not configured. Set AI_PROVIDER to openrouter and add OPENROUTER_API_KEY on the server.",
       503,
     );
-  const request = JSON.stringify({
+  const request = {
     model: process.env.AI_MODEL?.trim() || "openai/gpt-4.1-mini",
     temperature: 0,
     max_tokens: Math.min(12000, 1000 + packet.documents.length * 220),
@@ -30,7 +30,7 @@ export const openrouter: Provider = async (packet) => {
       { role: "system", content: prompt },
       { role: "user", content: JSON.stringify(packet) },
     ],
-  });
+  };
   for (let attempt = 0; attempt < 2; attempt++) {
     let delay = 600;
     try {
@@ -45,7 +45,7 @@ export const openrouter: Provider = async (packet) => {
             "Content-Type": "application/json",
           },
           signal: AbortSignal.timeout(24000),
-          body: request,
+          body: JSON.stringify(request),
         },
       );
       if (response.ok) {
@@ -53,7 +53,19 @@ export const openrouter: Provider = async (packet) => {
         const content = json?.choices?.[0]?.message?.content;
         if (typeof content !== "string" || json.error)
           throw new Fault("Missing structured model output", 502);
-        return validate(packet, JSON.parse(content));
+        try {
+          return validateModel(packet, JSON.parse(content));
+        } catch (error) {
+          if (attempt) throw error;
+          request.messages.push({
+            role: "system",
+            content:
+              "The previous output failed validation. Re-extract the full input. Include all " +
+              packet.documents.length +
+              " IDs exactly once across records and irrelevantIds, in input order within each list. Return valid JSON only. No excerpts.",
+          });
+          continue;
+        }
       }
       if (
         response.status === 429 ||

@@ -605,7 +605,7 @@ export default function Workspace() {
               <CopyButton text={JSON.stringify(answer, null, 2)} />
             </div>
           </>
-        ) : (
+        ) : error ? null : (
           <p>
             Run analysis to check the current packet. Changes clear the previous
             decision.

@@ -49,6 +49,43 @@ export const extraction = z.object({
   records: z.array(record),
 });
 export type Extraction = z.infer<typeof extraction>;
+// Compact wire format. The model must explicitly account for every document.
+// Source text is taken from the input, never generated or matched by position.
+const wire = extraction.extend({
+  records: z.array(record.extend({ excerpt: z.string().min(1).optional() })),
+  irrelevantIds: z.array(name).default([]),
+});
+export function validateModel(p: Packet, response: unknown) {
+  const parsed = wire.safeParse(response);
+  if (!parsed.success)
+    throw new Fault("OpenRouter returned an invalid record structure.", 502);
+  const { records, irrelevantIds, ...context } = parsed.data;
+  const byId = new Map(p.documents.map((d) => [d.id, d.text]));
+  const all = [
+    ...records,
+    ...irrelevantIds.map((id) => ({
+      id,
+      kind: "Irrelevant",
+      excerpt: undefined,
+    })),
+  ];
+  if (all.some((row) => !byId.has(row.id)))
+    throw new Fault("OpenRouter returned an unknown document ID.", 502);
+  if (new Set(all.map((row) => row.id)).size !== all.length)
+    throw new Fault("OpenRouter repeated a document ID.", 502);
+  if (all.length !== byId.size)
+    throw new Fault(
+      "OpenRouter omitted one or more records. Retry analysis.",
+      502,
+    );
+  return validate(p, {
+    ...context,
+    records: all.map((row) => ({
+      ...row,
+      excerpt: row.excerpt ?? byId.get(row.id),
+    })),
+  });
+}
 export function validate(p: Packet, response: unknown) {
   const parsed = extraction.safeParse(response);
   if (!parsed.success) throw new Fault("Invalid extraction schema", 502);
