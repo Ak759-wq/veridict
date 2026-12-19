@@ -23,6 +23,7 @@ export const openrouter: Provider = async (packet) => {
   const request = JSON.stringify({
     model: process.env.AI_MODEL?.trim() || "openai/gpt-4.1-mini",
     temperature: 0,
+    max_tokens: Math.min(12000, 1000 + packet.documents.length * 220),
     response_format: { type: "json_object" },
     provider: { require_parameters: true },
     messages: [
@@ -68,7 +69,15 @@ export const openrouter: Provider = async (packet) => {
         if (retry > 0) delay = Math.max(delay, retry * 1000);
       } else
         throw new Fault(
-          "OpenRouter rejected the request. Check credentials, credits and model support.",
+          response.status === 401
+            ? "OpenRouter rejected the API key (401)."
+            : response.status === 402
+              ? "OpenRouter reported insufficient credits or a spending limit (402)."
+              : response.status === 403
+                ? "OpenRouter blocked this request (403)."
+                : response.status === 404
+                  ? "OpenRouter has no available route for this model and settings (404)."
+                  : `OpenRouter rejected the request (${response.status}).`,
           502,
         );
     } catch (e) {
